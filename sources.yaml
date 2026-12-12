@@ -1,0 +1,71 @@
+# Where every file comes from. The app downloads each file from here on every
+# ingestion run; no source file is stored in this repository.
+#
+# kind: direct  -> a plain HTTPS link to the file
+# kind: zenodo  -> a Zenodo record; the file is picked from the record's file
+#                  list via the public Zenodo REST API (no key needed)
+#
+# `about` is shown to the router (the step that decides which file can answer a
+# question) together with topics that ingestion extracts from the file itself.
+
+sources:
+  - id: dnr2026
+    kind: direct
+    url: https://reutersinstitute.politics.ox.ac.uk/sites/default/files/2026-06/DNR_2026_MASTER.pptx
+    format: pptx
+    title: Digital News Report 2026 – master slide deck
+    short_name: Digital News Report 2026 (slides)
+    publisher: Reuters Institute for the Study of Journalism
+    year: 2026
+    about: >-
+      Results of the yearly online survey of news users in 48 markets (fieldwork early 2026).
+      Covers how people get news (TV, print, online, social and video networks), main
+      sources and gateways, use of specific platforms and news brands, AI chatbots and
+      news, news creators and influencers, interest in news and news avoidance, trust in
+      news, paying for online news, podcasts and video, by country and by age group.
+
+  - id: trends2026
+    kind: direct
+    url: https://reutersinstitute.politics.ox.ac.uk/sites/default/files/2026-01/Newman%20-%20Trends%20and%20Predictions%202026%20FINAL.pdf
+    format: pdf
+    title: Journalism and Technology Trends and Predictions 2026
+    short_name: Trends and Predictions 2026 (report)
+    publisher: Reuters Institute for the Study of Journalism
+    author: Nic Newman
+    year: 2026
+    about: >-
+      Report based on a survey of news leaders (editors, CEOs, digital leaders) about
+      what they expect for 2026: confidence in journalism's prospects, search and referral
+      traffic, AI answer engines and AI in newsrooms, platform strategies (YouTube,
+      TikTok, creators), business models and revenue priorities, and predictions for
+      the year ahead.
+
+  - id: georgia_report
+    kind: zenodo
+    record: 18596341
+    file: Georgia Media Consumption Survey_2024_Report (ENG).pdf
+    format: pdf
+    title: Georgia Media Consumption Survey 2024 – report (English)
+    short_name: Georgia Media Consumption Survey 2024 (report)
+    publisher: CRRC-Georgia, via Zenodo
+    year: 2024
+    about: >-
+      Findings of a nationally representative household survey in the country of Georgia
+      (2024): how often Georgians consume news, which TV channels, online media and
+      social platforms they use, trust in media, views on political influence and
+      manipulative information, news avoidance, podcasts, and differences by age, sex,
+      settlement type, ethnicity and education.
+
+  - id: georgia_questionnaire
+    kind: zenodo
+    record: 18596341
+    file: Georgia Media Consumption Survey_2024_Questionnaire (ENG).docx
+    format: docx
+    title: Georgia Media Consumption Survey 2024 – questionnaire (English)
+    short_name: Georgia Media Consumption Survey 2024 (questionnaire)
+    publisher: CRRC-Georgia, via Zenodo
+    year: 2024
+    about: >-
+      The survey instrument used in the Georgia Media Consumption Survey 2024: the exact
+      wording of each question, the answer options and their codes, interviewer
+      instructions, and the order of the questionnaire sections. It holds no results.

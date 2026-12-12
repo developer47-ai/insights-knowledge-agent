@@ -1,0 +1,175 @@
+# Insights Knowledge Agent
+
+A chatbot for the insights team. A colleague asks a question in plain language and gets an
+answer drawn only from the team's files, with every figure linked to the slide, page or
+question it came from. When the files don't hold the answer, it says so.
+
+**Live app:** _link to follow_ · **How it was checked:** the app's "How we checked it" page (`/checks`)
+
+The files it answers from:
+
+| # | File | Format | Fetched from |
+|---|------|--------|--------------|
+| 1 | Reuters Institute – Digital News Report 2026, master slide deck | PowerPoint (25 MB) | direct link |
+| 2 | Reuters Institute – Journalism and Technology Trends and Predictions 2026 | PDF (4.5 MB) | direct link |
+| 3 | CRRC-Georgia – Georgia Media Consumption Survey 2024, questionnaire (English) | Word | Zenodo API, record 18596341 |
+| 4 | CRRC-Georgia – Georgia Media Consumption Survey 2024, report (English) | PDF | Zenodo API, record 18596341 |
+
+---
+
+## How the five requirements are met
+
+| Requirement | How |
+|---|---|
+| **1. Gets each file from its source** | `sources.yaml` lists only *where* files live. Every index build downloads them: the Reuters files by direct link (with ETag, so unchanged files aren't re-downloaded), the Georgia files through the Zenodo REST API (record lookup → pick the exact English file by name → download → verify Zenodo's MD5 checksum). No source file is in the repository. |
+| **2. Works on the whole file, including graphs** | PowerPoint: slide text, tables, speaker notes, and **the data behind all 122 native charts, read exactly from the chart XML**. PDF: page text, tables, and every page with a chart is rendered and read by a local vision model (`qwen3-vl:8b`). Word: every question with its instructions and answer-option tables. |
+| **3. Trustworthy, checkable, honest** | Every sentence with a fact carries a citation. Each citation opens a card naming the publication and publisher, the slide/page/question, the exact passage, and a link to the original file (PDFs open at the page). Chart data is labelled *exact* (from the file) or *AI-read (approximate)*. Every number in an answer is looked up in the sources it cites; numbers that can't be found are flagged. If the files don't cover a question, the agent says so and shows the closest material instead of guessing. |
+| **4. Public link, nothing to install** | A single Docker image serving a plain web page. _Hosting: see "Where it runs"._ |
+| **5. Checked, and shows how** | 37 questions with hand-checked answers (incl. chart-only facts, follow-ups, cross-file and unanswerable questions), scored automatically on routing, retrieval, correctness, citation and honesty; plus unit tests on the real files. Results are published in the app. |
+
+---
+
+## Architecture
+
+```
+            ┌──────────────────────── ingestion (on build / on start) ────────────────────────┐
+sources.yaml│ fetch ─► extract ───────────────────────────────► passages ─► embed ─► index     │
+            │  │        PPTX: text, tables, notes, native chart XML   (≈650)    nomic-embed     │
+ direct link│  │        PDF : text (+ font repair), tables,                      v1.5 (ONNX)    │
+ Zenodo API │  │              chart pages ─► qwen3-vl (Ollama) ─► cached readings                │
+            │  │        DOCX: question + instructions + answer options                           │
+            └──┴───────────────────────────────────────────────────────────────────────────────┘
+
+ question ─► route (LLM + file catalog) ─► hybrid search (BM25 + embeddings, RRF)
+          ─► rerank (MiniLM cross-encoder) ─► top slides/pages/questions
+          ─► answer (LLM, cite-or-refuse prompt) ─► number check ─► UI with source cards
+```
+
+* **Citable units.** The index is built from *units* a person can open: a slide, a PDF page, a
+  questionnaire item. Search runs over smaller *passages* (a few paragraphs, or one chart's
+  data), and passage scores roll up to their unit, so the model reads the whole slide/page and
+  the citation points somewhere checkable.
+* **Routing.** A short LLM call reads the question and a catalog of the files (what each holds,
+  plus section and chart titles extracted at ingestion) and picks the likely file(s), also
+  rewriting follow-ups ("and among under-35s?") into stand-alone questions. Routed files get a
+  score boost rather than a hard filter, so a routing mistake doesn't hide the answer.
+* **Answering.** The model sees only the retrieved units, numbered, and must cite them; if they
+  don't hold the answer it must reply `NOT_FOUND`, which the UI shows as "Not in the files".
+
+### Things found in the data that shaped the design
+
+* **The Georgia report's PDF has a broken font map.** Its embedded Lato font maps the glyphs for
+  `3`, `/`, `D`, `E`, `M`, `k` and others to a space, so its text layer says *" 5% identify as
+  reactive participators"* where the page shows **35%**, and *" 9% didn't know"* where it shows
+  **39%**. A text-only pipeline would quote wrong numbers. The extractor repairs the font's
+  ToUnicode map in memory from the glyph names in the embedded font before reading any text (28
+  of 65 pages change).
+* **The deck's charts carry their data.** All 122 charts are native PowerPoint charts, so their
+  numbers are read exactly, not estimated from pixels. Large pictures on four slides look like
+  charts but are reference images parked *off the slide* (never shown); they are ignored. Only
+  one slide (the TikTok map) needs the vision model, and it gets a re-drawn slide with the text
+  labels in place, so labels are paired with the right country.
+* **Vision models invent values for unlabelled line charts.** Both `qwen3-vl` 4B and 8B produced
+  tables of made-up values for the Chartbeat line charts. The prompt now forbids tables for
+  unlabelled lines (it describes the trend and copies printed labels instead), degenerate tables
+  are dropped, and each AI reading is cross-checked against the page's own text.
+* **Two-column pages.** Position-sorted extraction interleaved the columns of the Georgia
+  report's key-findings pages; content-stream order keeps them readable.
+
+---
+
+## Decisions, and what I decided against
+
+| Decision | Why | Decided against |
+|---|---|---|
+| Python, FastAPI, plain HTML/JS front end | One small service, no build step; streaming answers; full control over citations and source cards | Streamlit/Gradio (fast, but the citation UI is harder to make clear); a React app (more moving parts for no user benefit here) |
+| Extract once at ingestion, cache chart readings | Chart reading takes minutes per page on a laptop; doing it once makes answers fast and lets readings be inspected | Sending page images to a vision model at question time (slow, costly, unrepeatable) |
+| Native chart XML for PowerPoint | Exact numbers, free, instant | Rendering slides and reading them with a vision model (approximate, and slower) |
+| Local Ollama vision model (`qwen3-vl:8b-instruct`) | Free, private, no rate limits; tested 4B vs 8B on this data | Paid vision APIs; OCR-only models (they read text but not chart structure) |
+| Hybrid search + cross-encoder reranker, in-process ONNX | Survey questions hinge on exact terms (countries, platforms, Q-numbers) *and* paraphrase; ~1 s per query on CPU; identical vectors on laptop and server | A hosted vector database (another account and service for ~650 passages); embeddings-only search |
+| Whole slide/page as the answer context | Charts, footnotes and bases stay together; citations point to something openable | Fixed-size text chunks (split tables from their titles, uncheckable citations) |
+| Soft routing with an LLM + file catalog | Explains *which file* and handles follow-ups; boost not filter keeps recall | Hard filtering by router (one mistake = wrong answer); separate agents per file |
+| Deterministic evaluation | Transparent, repeatable, cheap | Only an LLM-as-judge (adds its own errors) |
+
+---
+
+## How it was checked
+
+* `eval/questions.yaml`: 37 questions whose answers were looked up by hand, covering text facts,
+  native chart data, chart-only facts, tables, questionnaire wording, a follow-up, cross-file
+  questions and five questions the files can't answer. Before scoring, a script confirms each
+  expected fact really is in the expected slide/page (so the test set itself is checked).
+* `python -m insights_agent.evaluate` runs every question through the full agent and scores
+  routing, retrieval, correctness, citation and honesty, plus how many numbers in answers were
+  found in the cited sources. Results: `eval/results/latest.md` and in the app at `/checks`.
+* `python -m pytest`: unit tests (number matching, the citation check, the font repair, made-up
+  table removal) and tests on the real files (`-m network`): exact chart values from slide 13,
+  the repaired "35%" on Georgia p. 28, Zenodo picking only the English files, questionnaire
+  numbering matching its own "q16" references.
+
+_Results table to follow._
+
+---
+
+## Bonus: the Zenodo source
+
+The two Georgia files come from a different kind of source and hold different kinds of data (a
+results report, and the survey instrument itself).
+
+* **Fetching:** `sources.yaml` names the record (18596341) and the exact file names. The app
+  calls `GET https://zenodo.org/api/records/18596341`, finds those two files in the record's
+  file list (the record also holds the Georgian-language versions, the raw SPSS/Stata data, a
+  fact sheet and a description – all ignored), downloads them from the API's content links, and
+  checks Zenodo's MD5 checksums. The record's DOI and licence are stored and shown with the source.
+* **Routing:** the catalog tells the router that the report holds results and the questionnaire
+  holds question wording, answer options and codes, so "what share of Georgians…" goes to the
+  report and "how was … asked" goes to the questionnaire; questions needing both get both.
+* **Could be improved:** watch the record for new versions (Zenodo's `versions`/`latest` links)
+  and re-index automatically; use the record's metadata (authors, dates, licence) in answers about
+  provenance; and add the SPSS dataset as a third kind of source, so the agent can compute
+  breakdowns the report doesn't print, with the questionnaire as its codebook.
+
+---
+
+## Run it locally
+
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/); Ollama for chart reading and (by
+default) answers.
+
+```bash
+uv sync
+cp .env.example .env                                # choose the answer model
+uv run python -m insights_agent.ingest              # fetch files, extract, read charts, index
+uv run python -m insights_agent.api                 # http://localhost:7860
+uv run python -m insights_agent.evaluate            # score the evaluation set
+uv run python -m pytest                             # tests (add -m network for real-file tests)
+```
+
+With Docker: `docker compose up --build` (uses the Ollama on the host).
+
+Models used by default (all free):
+
+| Role | Model | Where it runs |
+|---|---|---|
+| Chart reading (ingestion) | `qwen3-vl:8b-instruct` | Ollama, local |
+| Answers and routing | `qwen3.5:9b` locally; configurable | Ollama, or any OpenAI-compatible endpoint |
+| Embeddings | `nomic-embed-text-v1.5` (int8 ONNX) | in-process |
+| Reranking | `ms-marco-MiniLM-L-6-v2` (int8 ONNX) | in-process |
+
+## Where it runs
+
+_To follow._
+
+## Limitations and what I'd do next
+
+* **Slide images in citations.** PDF citations show the page; slide citations show the extracted
+  text and data but not a picture of the slide. Rendering slides needs LibreOffice in the build.
+* **Vision readings of unlabelled line charts** give a trend description, not values. The
+  printed labels (e.g. "−33% year-on-year") are captured from the page text.
+* **Freshness.** Files are re-validated (ETag / Zenodo checksum) on every build; a scheduled
+  re-index and a "new file" hook for the growing pile would be next.
+* **More files.** Adding a file is one entry in `sources.yaml`; at a few hundred files I'd move
+  the index to a vector database, add per-file summaries for routing, and run chart reading as
+  a queue.
+* **Evaluation.** Grow the question set with the team's real questions, and track scores per
+  release.

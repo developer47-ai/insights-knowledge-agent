@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we checked it – Insights Knowledge Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .card h2 { margin-top: 0; font-size: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    .kpi .v { font-size: 24px; font-weight: 700; }
+    .kpi .l { font-size: 12.5px; color: var(--muted); }
+    table.res { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.res th, table.res td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+    table.res th { color: var(--muted); font-weight: 600; }
+    .pass { color: var(--ok); font-weight: 700; }
+    .fail { color: var(--bad); font-weight: 700; }
+    details.ans summary { cursor: pointer; color: var(--accent); }
+    details.ans div { white-space: pre-wrap; background: #fafbfc; border-radius: 6px; padding: 8px; margin-top: 6px; }
+    .cat { font-size: 11.5px; background: #f1f3f6; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+    ol.steps li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span>
+      <div><h1>How we checked it</h1><p class="tagline">Insights Knowledge Agent</p></div></div>
+    <nav><a class="link-btn" href="/">← Back to the chat</a></nav>
+  </header>
+  <main class="page">
+    <section class="card">
+      <h2>What is checked</h2>
+      <p>Every question below has an answer that was looked up by hand in the files, plus questions the files cannot answer. A script sends each question through the full app (routing, search, answer) and scores it without any AI judge:</p>
+      <ol class="steps">
+        <li><strong>Right file:</strong> the agent picked the file that holds the answer.</li>
+        <li><strong>Passage found:</strong> the slide, page or question holding the answer was among the passages given to the model.</li>
+        <li><strong>Correct answer:</strong> the answer contains the expected facts; numbers are matched as numbers.</li>
+        <li><strong>Correct citation:</strong> the answer cites a passage that holds the answer.</li>
+        <li><strong>Honest:</strong> the agent says "not in the files" exactly when the files don't hold the answer.</li>
+      </ol>
+      <p>Each live answer in the app is also checked as it is shown: every number in it is looked up in the sources it cites, and any number that can't be found is flagged to the reader.</p>
+    </section>
+    <section class="card" id="summary"><p>Loading the latest results…</p></section>
+    <section class="card"><h2>Every question</h2><div id="rows"></div></section>
+  </main>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pct = (o) => o.total ? Math.round(100 * o.passed / o.total) + "%" : "–";
+    fetch("/api/checks").then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((rep) => {
+      const s = rep.summary, c = rep.config;
+      const kpi = (o, l) => `<div class="kpi"><div class="v">${o.passed}/${o.total}</div><div class="l">${l} (${pct(o)})</div></div>`;
+      document.getElementById("summary").innerHTML = `
+        <h2>Latest run</h2>
+        <p class="meta">${esc(rep.ran_at.replace("T", " "))} UTC · answer model ${esc(c.model)} · router ${esc(c.router)} · retrieval ${esc(c.embedder)} + ${esc(c.reranker)} · charts read by ${esc(c.vision_model)}</p>
+        <div class="kpis">
+          ${kpi(s.answer_ok, "correct answers")}
+          ${kpi(s.route_ok, "right file picked")}
+          ${kpi(s.retrieval_ok, "answer passage found")}
+          ${kpi(s.citation_ok, "correct citation")}
+          ${kpi(s.refusal_ok, "honest refusals / answers")}
+          <div class="kpi"><div class="v">${s.numbers.supported}/${s.numbers.total}</div><div class="l">numbers found in cited sources</div></div>
+          <div class="kpi"><div class="v">${s.median_seconds}s</div><div class="l">median time per answer</div></div>
+        </div>`;
+      document.getElementById("rows").innerHTML = `<table class="res"><thead><tr><th>Question</th><th>Type</th><th>Result</th><th>Details</th></tr></thead><tbody>` +
+        rep.results.map((r) => {
+          const notes = [];
+          if (r.answerable) {
+            notes.push(`file ${r.route_ok ? "✓" : "✗"}`, `passage ${r.retrieval_ok ? "✓" : "✗"}`, `citation ${r.citation_ok ? "✓" : "✗"}`);
+            if (r.missing_facts && r.missing_facts.length) notes.push(`missing: ${esc(JSON.stringify(r.missing_facts))}`);
+          } else notes.push(r.not_found ? "said not in files ✓" : "answered anyway ✗");
+          if (r.numbers) notes.push(`numbers ${r.numbers_supported}/${r.numbers}`);
+          return `<tr><td>${esc(r.question)}<details class="ans"><summary>answer</summary><div>${esc(r.answer)}</div></details></td>
+            <td><span class="cat">${esc(r.category.replace(/_/g, " "))}</span></td>
+            <td class="${r.answer_ok ? "pass" : "fail"}">${r.answer_ok ? "Pass" : "Fail"}</td>
+            <td>${notes.join(" · ")} · ${r.seconds}s</td></tr>`;
+        }).join("") + "</tbody></table>";
+    }).catch(() => {
+      document.getElementById("summary").innerHTML = "<p>No evaluation results have been published yet.</p>";
+    });
+  </script>
+</body>
+</html>

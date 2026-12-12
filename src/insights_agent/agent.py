@@ -1,0 +1,310 @@
+"""The knowledge agent: route -> retrieve -> answer with citations -> check the answer.
+
+1. Route: a small LLM call reads the question and a catalog of the files (what each
+   holds, its sections and chart titles) and picks the file(s) likely to answer it,
+   rewriting follow-up questions so they stand alone.
+2. Retrieve: hybrid search over all files, with the routed files boosted (not
+   filtered, so a routing mistake does not hide the answer).
+3. Answer: the model sees only the retrieved slides/pages/questions, numbered, and
+   must cite them; if they do not hold the answer it must say so.
+4. Check: every number in the answer is looked up in the sources it cites. Numbers that
+   cannot be found are flagged to the user.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import time
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+
+from .config import Settings
+from .extract.vision import numbers_in
+from .index import Index
+from .llm import LLM, parse_json
+from .models import Unit
+from .retrieve import Retriever, UnitHit
+
+log = logging.getLogger(__name__)
+
+NOT_FOUND = "NOT_FOUND"
+ROUTE_BOOST = 2.0
+
+ROUTER_PROMPT = """You decide which files can answer a colleague's question. The assistant may ONLY use these files:
+
+{catalog}
+
+{history}Question: {question}
+
+Reply with a JSON object:
+{{"standalone_question": "the question rewritten to stand alone (resolve 'it', 'and in the UK?' etc. from the conversation)",
+  "sources": ["ids of the files most likely to hold the answer, most likely first; list several only if the question needs them (e.g. a comparison)"],
+  "search_query": "a short keyword query for searching the files",
+  "in_scope": true or false (false only if the question has nothing to do with what these files cover)}}"""
+
+ANSWER_SYSTEM = """You are the insights team's knowledge assistant. Colleagues (often in marketing) ask about news and media research.
+
+Answer ONLY from the numbered sources in the user message. Rules:
+- Every sentence with a fact or number ends with its citation(s), like [1] or [2][3].
+- Copy numbers exactly as written in the sources, with their unit, and say what they refer to (year, country, age group, base) when the source says so.
+- Name the publication the finding comes from (e.g. "The Digital News Report 2026 finds ...").
+- Sources marked "approximate" were read from a chart image by an AI model: say the figure is approximate.
+- Never use outside knowledge, even if you know the answer. Do not guess or extrapolate.
+- If the sources do not contain the answer, reply with exactly "NOT_FOUND:" followed by one sentence saying what the files do cover that is closest. Do not answer from memory.
+- If the sources answer only part of the question, answer that part and say plainly which part the files do not cover.
+- Be concise: a direct answer first, then up to 5 short bullets or a small table if it helps. No preamble."""
+
+
+@dataclass
+class Route:
+    question: str
+    sources: list[str]
+    search_query: str
+    in_scope: bool
+    method: str  # "llm" or "fallback"
+
+
+def _catalog_text(index: Index) -> str:
+    lines = []
+    for c in index.catalog:
+        topics = "; ".join(c.get("topics", [])[:25])
+        lines.append(
+            f"[{c['id']}] {c['title']} — {c['publisher']}, {c['year']} ({c['format'].upper()}).\n"
+            f"  What it holds: {c['about']}\n  Sections and titles include: {topics}"
+        )
+    return "\n\n".join(lines)
+
+
+def _history_text(history: list[dict]) -> str:
+    if not history:
+        return ""
+    turns = []
+    for h in history[-6:]:
+        role = "Colleague" if h.get("role") == "user" else "Assistant"
+        turns.append(f"{role}: {' '.join(str(h.get('content', '')).split())[:400]}")
+    return "Conversation so far:\n" + "\n".join(turns) + "\n\n"
+
+
+def unit_context(u: Unit, src: dict, max_chars: int) -> str:
+    head = f"{src['short_name']} — {src['publisher']} — {u.label}"
+    if u.section:
+        head += f" — section: {u.section}"
+    body = u.full_text()
+    if len(body) > max_chars:
+        body = body[:max_chars].rsplit("\n", 1)[0] + "\n[...]"
+    return f"{head}\n{body}"
+
+
+_CITE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
+
+
+def cited_numbers(answer: str) -> set[int]:
+    out = set()
+    for m in _CITE.finditer(answer):
+        out.update(int(x) for x in re.split(r"[,;]\s*", m.group(1)))
+    return out
+
+
+def check_answer(answer: str, units: list[Unit]) -> dict:
+    """Look up every number in the answer in the sources it cites.
+
+    A sentence's numbers are checked against the sources cited in that sentence (or,
+    if it has no citation, against all sources given to the model).
+    """
+    texts = {i + 1: u.full_text() + " " + u.title for i, u in enumerate(units)}
+    nums_by_src = {i: numbers_in(t) for i, t in texts.items()}
+    all_nums = set().union(*nums_by_src.values()) if nums_by_src else set()
+    # "... each week. [1]" -> "... each week [1]." so a citation stays with its sentence
+    norm = re.sub(r"([.!?])\s*((?:\[\d+(?:\s*[,;]\s*\d+)*\]\s*)+)", lambda m: f" {m.group(2).strip()}{m.group(1)} ", answer)
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", norm)
+    total, supported, unsupported, uncited = 0, 0, [], 0
+    for s in sentences:
+        cites = {int(x) for m in _CITE.finditer(s) for x in re.split(r"[,;]\s*", m.group(1))}
+        plain = _CITE.sub(" ", s)
+        nums = numbers_in(plain)
+        if not nums:
+            continue
+        if not cites:
+            uncited += 1
+        pool = set().union(*(nums_by_src.get(c, set()) for c in cites)) if cites else all_nums
+        for n in nums:
+            total += 1
+            if n in pool:
+                supported += 1
+            else:
+                unsupported.append({"number": n, "sentence": plain.strip()[:200]})
+    bad_refs = sorted(c for c in cited_numbers(answer) if c not in texts)
+    return {
+        "numbers": total,
+        "supported": supported,
+        "unsupported": unsupported,
+        "uncited_sentences_with_numbers": uncited,
+        "invalid_citations": bad_refs,
+    }
+
+
+class Agent:
+    def __init__(self, settings: Settings, index: Index, retriever: Retriever, llm: LLM, router_llm: LLM | None = None):
+        self.s = settings
+        self.index = index
+        self.retriever = retriever
+        self.llm = llm
+        self.router_llm = router_llm or llm
+        self.catalog_text = _catalog_text(index)
+
+    async def route(self, question: str, history: list[dict]) -> Route:
+        prompt = ROUTER_PROMPT.format(catalog=self.catalog_text, history=_history_text(history), question=question)
+        try:
+            raw = await self.router_llm.complete([{"role": "user", "content": prompt}], json_mode=True, max_tokens=300)
+            d = parse_json(raw)
+            srcs = [s for s in d.get("sources", []) if s in self.index.sources]
+            return Route(
+                question=str(d.get("standalone_question") or question).strip() or question,
+                sources=srcs,
+                search_query=str(d.get("search_query") or "").strip(),
+                in_scope=bool(d.get("in_scope", True)),
+                method="llm",
+            )
+        except Exception as e:  # noqa: BLE001
+            log.warning("router failed (%s); searching all files", e)
+            return Route(question, [], "", True, "fallback")
+
+    def retrieve(self, route: Route, question: str):
+        boost = {s: ROUTE_BOOST for s in route.sources}
+        q = question if not route.search_query else f"{question} {route.search_query}"
+        return self.retriever.search(
+            q,
+            boost=boost,
+            k_candidates=self.s.top_children,
+            k_units=self.s.top_parents,
+            sources=None,
+            per_source_min=0,
+        )
+
+    def build_context(self, hits: list[UnitHit]) -> tuple[str, list[Unit]]:
+        budget = self.s.context_char_budget
+        per = max(1500, budget // max(1, len(hits)))
+        blocks, units = [], []
+        for i, h in enumerate(hits, start=1):
+            src = self.index.sources[h.unit.source_id]
+            blocks.append(f"[{i}] {unit_context(h.unit, src, per)}")
+            units.append(h.unit)
+        return "\n\n".join(blocks), units
+
+    def evidence(self, hits: list[UnitHit]) -> list[dict]:
+        out = []
+        for i, h in enumerate(hits, start=1):
+            u = h.unit
+            src = self.index.sources[u.source_id]
+            best = h.passages[0][0].text.split("\n", 1)[-1] if h.passages else u.text[:400]
+            out.append(
+                {
+                    "n": i,
+                    "unit_id": u.id,
+                    "source_id": u.source_id,
+                    "source": src["short_name"],
+                    "source_title": src["title"],
+                    "publisher": src["publisher"],
+                    "year": src["year"],
+                    "label": u.label,
+                    "section": u.section,
+                    "title": u.title,
+                    "excerpt": best[:700],
+                    "open_url": u.open_url or src.get("landing_url") or src.get("url"),
+                    "landing_url": src.get("landing_url") or src.get("url"),
+                    "has_thumb": u.has_thumb,
+                    "chart_provenance": sorted({c.provenance for c in u.charts}),
+                    "score": round(h.score, 2),
+                }
+            )
+        return out
+
+    async def answer(self, question: str, history: list[dict] | None = None) -> AsyncIterator[dict]:
+        history = history or []
+        t0 = time.time()
+        yield {"type": "status", "text": "Working out which files can answer this"}
+        route = await self.route(question, history)
+        # The router's rewrite is only needed to resolve follow-ups ("and in the UK?");
+        # a first question is searched and answered exactly as the colleague asked it.
+        asked = route.question if history else question
+        t_route = time.time()
+        yield {
+            "type": "route",
+            "sources": [{"id": s, "name": self.index.sources[s]["short_name"]} for s in route.sources],
+            "question": asked,
+            "method": route.method,
+            "in_scope": route.in_scope,
+        }
+        yield {"type": "status", "text": "Searching the files"}
+        res = self.retrieve(route, asked)
+        t_search = time.time()
+        hits = res.hits
+        low = (not hits) or res.top_score < self.s.min_relevance
+        if not hits or (low and not route.in_scope):
+            yield {"type": "sources", "items": self.evidence(hits[:3])}
+            yield {
+                "type": "not_found",
+                "text": "I could not find this in the files. They cover news use and trust (Digital News Report 2026), "
+                "news leaders' expectations for 2026 (Trends and Predictions), and media use in Georgia (survey report "
+                "and questionnaire).",
+            }
+            yield {"type": "done", "answerable": False, "check": None,
+                   "timing": {"route_s": round(t_route - t0, 2), "search_s": round(t_search - t_route, 2), "total_s": round(time.time() - t0, 2)},
+                   "top_score": res.top_score, "model": self.llm.label}
+            return
+
+        context, units = self.build_context(hits)
+        yield {"type": "sources", "items": self.evidence(hits)}
+        yield {"type": "status", "text": "Writing the answer"}
+        messages = [
+            {"role": "system", "content": ANSWER_SYSTEM},
+            {"role": "user", "content": f"SOURCES\n\n{context}\n\nQUESTION: {asked}"},
+        ]
+        # Hold back the first characters until we know whether the model is refusing
+        # (it may write the marker in bold, e.g. "**NOT_FOUND:**").
+        def head(s: str) -> str:
+            return s.lstrip(" \n\t*_`#>")
+
+        full, buffer, decided, not_found = "", "", False, False
+        async for piece in self.llm.stream(messages, max_tokens=900):
+            full += piece
+            if not decided:
+                buffer += piece
+                h = head(buffer)
+                if len(h) >= len(NOT_FOUND) or not NOT_FOUND.startswith(h[: len(NOT_FOUND)]):
+                    decided = True
+                    not_found = h.startswith(NOT_FOUND)
+                    if not not_found:
+                        yield {"type": "token", "text": buffer}
+                continue
+            if not not_found:
+                yield {"type": "token", "text": piece}
+        if not decided:
+            not_found = head(full).startswith(NOT_FOUND)
+            if not not_found and full:
+                yield {"type": "token", "text": full}
+        t_answer = time.time()
+        timing = {
+            "route_s": round(t_route - t0, 2),
+            "search_s": round(t_search - t_route, 2),
+            "answer_s": round(t_answer - t_search, 2),
+            "total_s": round(t_answer - t0, 2),
+        }
+        if not_found:
+            reason = head(full)[len(NOT_FOUND):].lstrip(" :*_").strip()
+            yield {"type": "not_found", "text": "I could not find this in the files. " + reason}
+            yield {"type": "done", "answerable": False, "check": None, "timing": timing,
+                   "top_score": res.top_score, "model": self.llm.label}
+            return
+        check = check_answer(full, units)
+        yield {
+            "type": "done",
+            "answerable": True,
+            "cited": sorted(cited_numbers(full)),
+            "check": check,
+            "timing": timing,
+            "top_score": res.top_score,
+            "model": self.llm.label,
+            "answer": full,
+        }

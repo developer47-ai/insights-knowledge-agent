@@ -1,0 +1,36 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# Secrets (API keys, model ids) are marked sync: false and entered in the Render dashboard.
+services:
+  - type: web
+    name: insights-knowledge-agent
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_REASONING_EFFORT
+        value: low
+      - key: FALLBACK_PROVIDER
+        value: openai
+      - key: FALLBACK_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: FALLBACK_MODEL
+        value: openai/gpt-oss-120b
+      - key: FALLBACK_ROUTER_MODEL
+        value: openai/gpt-oss-20b
+      - key: FALLBACK_API_KEY
+        sync: false
+      - key: FALLBACK_REASONING_EFFORT
+        value: low
+      - key: VISION_MODE
+        value: cache

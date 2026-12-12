@@ -1,0 +1,45 @@
+[project]
+name = "insights-agent"
+version = "0.1.0"
+description = "Knowledge agent that answers questions only from the insights team's source files, with checkable citations."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.0",
+    "fonttools>=4.69.1",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.7.0",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pymupdf>=2.2",
+    "python-docx>=1.2.0",
+    "python-pptx>=1.0.2",
+    "pyyaml>=6.0.4",
+    "rank-bm25>=0.2.2",
+    "tokenizers>=0.23.3",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+insights-ingest = "insights_agent.ingest:main"
+insights-serve = "insights_agent.api:main"
+insights-eval = "insights_agent.evaluate:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "insights_agent"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: downloads the real source files"]

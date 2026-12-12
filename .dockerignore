@@ -1,0 +1,8 @@
+.venv
+.git
+data
+.env
+**/__pycache__
+.pytest_cache
+eval/results/*.json
+!eval/results/latest.json

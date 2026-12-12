@@ -1,0 +1,20 @@
+# Local run with Docker, using the Ollama that runs on this machine.
+#   docker compose up --build      ->  http://localhost:7860
+services:
+  app:
+    build: .
+    ports:
+      - "7860:7860"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-qwen3.5:9b}
+      VISION_BASE_URL: ${VISION_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # downloads, chart-reading cache, embeddings cache and index survive restarts
+      - ./data/cache:/app/data/cache

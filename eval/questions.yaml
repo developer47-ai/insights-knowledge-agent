@@ -1,0 +1,271 @@
+# Evaluation set: questions with answers checked by hand in the source files.
+#
+# Fields
+#   category:  text | native_chart | image_chart | table | questionnaire | cross_source |
+#              follow_up | not_in_files
+#   sources:   file(s) that hold the answer (the router should pick these)
+#   units:     slide/page/question ids that hold the answer (any one is enough)
+#   must_include: facts the answer must contain. Each item is a string, or a list of
+#              alternatives (any one is enough). Numbers are matched as numbers
+#              ("2,052" == "2052", "-61" matches "−61").
+#   answerable: false -> the agent must say the files do not hold the answer
+#   history:   earlier turns, for follow-up questions
+
+questions:
+  # ---------------- Digital News Report 2026 (PowerPoint) ----------------
+  - id: dnr_sources_2026
+    category: native_chart
+    question: What share of people used social media and video networks as a source of news in 2026, and how does that compare with TV?
+    sources: [dnr2026]
+    units: [dnr2026:slide:13, dnr2026:slide:14, dnr2026:slide:16]
+    must_include: ["54%", "52%"]
+
+  - id: dnr_tv_decline
+    category: native_chart
+    question: How has the use of TV as a news source changed between 2021 and 2026?
+    sources: [dnr2026]
+    units: [dnr2026:slide:13]
+    must_include: ["64%", "52%"]
+
+  - id: dnr_trust_overall
+    category: text
+    question: What is the overall level of trust in news in 2026?
+    sources: [dnr2026]
+    units: [dnr2026:slide:35]
+    must_include: ["37%"]
+
+  - id: dnr_trust_philippines
+    category: native_chart
+    question: By how much did trust in news fall in the Philippines?
+    sources: [dnr2026]
+    units: [dnr2026:slide:35]
+    must_include: ["10"]
+
+  - id: dnr_avoidance
+    category: text
+    question: What proportion of people say they often or sometimes avoid the news, and which country is highest?
+    sources: [dnr2026]
+    units: [dnr2026:slide:30]
+    must_include: ["42%", ["Croatia", "63%"]]
+
+  - id: dnr_ai_chatbots
+    category: text
+    question: How many people use AI chatbots as a source of news each week?
+    sources: [dnr2026]
+    units: [dnr2026:slide:61, dnr2026:slide:13]
+    must_include: ["10%"]
+
+  - id: dnr_ai_followup
+    category: follow_up
+    question: And among people under 35?
+    history:
+      - {role: user, content: "How many people use AI chatbots as a source of news each week?"}
+      - {role: assistant, content: "According to the Digital News Report 2026, 10% use AI chatbots as a source of news each week, up from 7% in 2025 [1]."}
+    sources: [dnr2026]
+    units: [dnr2026:slide:61]
+    must_include: ["16%"]
+
+  - id: dnr_gateways
+    category: native_chart
+    question: What is the main gateway to online news, and what share use search as their main way in?
+    sources: [dnr2026]
+    units: [dnr2026:slide:24]
+    must_include: [["social media", "Social"], "33%", "23%"]
+
+  - id: dnr_tiktok
+    category: text
+    question: What share of people use TikTok for news, and how does the US compare with the UK?
+    sources: [dnr2026]
+    units: [dnr2026:slide:47]
+    must_include: ["20%", "10%", "7%"]
+
+  - id: dnr_pay_basket
+    category: native_chart
+    question: What share of people pay for online news across the pay basket of markets, and which country is highest?
+    sources: [dnr2026]
+    units: [dnr2026:slide:86]
+    must_include: ["17%", "Norway", "40%"]
+
+  - id: dnr_interest_spain
+    category: native_chart
+    question: How has interest in news in Spain changed since 2015?
+    sources: [dnr2026]
+    units: [dnr2026:slide:28]
+    must_include: ["85%", "54%"]
+
+  - id: dnr_uk_sample
+    category: table
+    question: How many respondents were surveyed in the UK for the Digital News Report 2026?
+    sources: [dnr2026]
+    units: [dnr2026:slide:3]
+    must_include: ["2,052"]
+
+  - id: dnr_scale
+    category: text
+    question: How many markets and respondents does the Digital News Report 2026 cover?
+    sources: [dnr2026]
+    units: [dnr2026:slide:4]
+    must_include: ["48", "97,520"]
+
+  - id: dnr_creators_trust
+    category: image_chart
+    question: How do news creators compare with traditional news brands on being trustworthy?
+    sources: [dnr2026]
+    units: [dnr2026:slide:59]
+    must_include: [["-11", "−11"]]
+
+  - id: dnr_uk_left_immigration
+    category: native_chart
+    question: In the UK, how do people on the political left rate the media's coverage of immigration?
+    sources: [dnr2026]
+    units: [dnr2026:slide:74]
+    must_include: ["61"]
+
+  # ---------------- Trends and Predictions 2026 (PDF) ----------------
+  - id: tr_confidence
+    category: text
+    question: How confident are news leaders about the prospects for journalism in 2026?
+    sources: [trends2026]
+    units: [trends2026:page:5]
+    must_include: ["38%"]
+
+  - id: tr_search_traffic
+    category: text
+    question: What do publishers expect to happen to traffic from search engines over the next three years?
+    sources: [trends2026]
+    units: [trends2026:page:6]
+    must_include: ["40%"]
+
+  - id: tr_google_referrals
+    category: image_chart
+    question: How much did referral traffic from Google Search fall year-on-year globally according to the Chartbeat data?
+    sources: [trends2026]
+    units: [trends2026:page:13]
+    must_include: ["33%"]
+
+  - id: tr_agentic
+    category: text
+    question: What share of news leaders expect agentic AI tools to have a large impact on the news industry?
+    sources: [trends2026]
+    units: [trends2026:page:6]
+    must_include: ["75%"]
+
+  - id: tr_revenue_focus
+    category: text
+    question: What is the biggest revenue focus for publishers this year?
+    sources: [trends2026]
+    units: [trends2026:page:7]
+    must_include: [["subscription", "Subscription"], "76%"]
+
+  - id: tr_barriers
+    category: image_chart
+    question: What is the main barrier to innovation in news companies according to the survey of news leaders?
+    sources: [trends2026]
+    units: [trends2026:page:40]
+    must_include: [["resources", "Resources"], "62%"]
+
+  - id: tr_method
+    category: text
+    question: How many people took part in the Trends and Predictions 2026 survey, and from how many countries?
+    sources: [trends2026]
+    units: [trends2026:page:45, trends2026:page:5]
+    must_include: ["280", "51"]
+
+  # ---------------- Georgia Media Consumption Survey 2024 – report (Zenodo) ----------------
+  - id: geo_main_source
+    category: text
+    question: In Georgia, have online platforms overtaken television as the main source of news?
+    sources: [georgia_report]
+    units: [georgia_report:page:5, georgia_report:page:6, georgia_report:page:15]
+    must_include: ["51%", "44%"]
+
+  - id: geo_political_influence
+    category: image_chart
+    question: What share of Georgians think their news media is free from undue political influence?
+    sources: [georgia_report]
+    units: [georgia_report:page:12, georgia_report:page:13]
+    must_include: [["29%", "10%"]]
+
+  - id: geo_influencers_facebook
+    category: image_chart
+    question: What percentage of Georgians follow influencers or bloggers on Facebook?
+    sources: [georgia_report]
+    units: [georgia_report:page:28]
+    must_include: ["15%"]
+
+  - id: geo_law_dont_know
+    category: text
+    question: What share of people in Georgia did not know what effect the Law on Transparency of Foreign Influence might have?
+    sources: [georgia_report]
+    units: [georgia_report:page:9]
+    must_include: ["39%"]
+
+  - id: geo_sample
+    category: text
+    question: How many interviews were conducted for the Georgia Media Consumption Survey 2024?
+    sources: [georgia_report]
+    units: [georgia_report:page:4]
+    must_include: ["2,421"]
+
+  # ---------------- Georgia questionnaire (Word, Zenodo) ----------------
+  - id: q_influence_options
+    category: questionnaire
+    question: What answer options did the Georgia survey give for the question on whether news media is free from political influence?
+    sources: [georgia_questionnaire]
+    units: [georgia_questionnaire:question:3]
+    must_include: ["Completely free", "Somewhat free", ["Completely influenced", "completely influenced"]]
+
+  - id: q_platforms_listed
+    category: questionnaire
+    question: Which platforms were listed in the Georgia questionnaire's question about social media used in the last week?
+    sources: [georgia_questionnaire]
+    units: [georgia_questionnaire:question:16]
+    must_include: ["Telegram", "Odnoklassniki", "Viber"]
+
+  - id: q_top_issues_answers
+    category: questionnaire
+    question: In the Georgia questionnaire, how many answers could respondents give to the question about the top issues affecting Georgian news media?
+    sources: [georgia_questionnaire]
+    units: [georgia_questionnaire:question:5]
+    must_include: [["3", "three"]]
+
+  # ---------------- Across sources ----------------
+  - id: cross_social_georgia_vs_global
+    category: cross_source
+    question: How does the role of social media as a news source in Georgia compare with the global picture in the Digital News Report 2026?
+    sources: [georgia_report, dnr2026]
+    units: [georgia_report:page:5, georgia_report:page:6, dnr2026:slide:13, dnr2026:slide:14, dnr2026:slide:16]
+    must_include: ["51%"]
+
+  - id: cross_question_and_result
+    category: cross_source
+    question: How was the Georgia survey question about following influencers worded, and what did the results show for Facebook?
+    sources: [georgia_questionnaire, georgia_report]
+    units: [georgia_questionnaire:question:20, georgia_report:page:28]
+    must_include: ["15%"]
+
+  # ---------------- Not in the files ----------------
+  - id: none_india_pay
+    category: not_in_files
+    question: What share of people in India pay for online news?
+    answerable: false
+
+  - id: none_samsung
+    category: not_in_files
+    question: What was Samsung's global smartphone market share in 2025?
+    answerable: false
+
+  - id: none_dnr_2027
+    category: not_in_files
+    question: What does the Digital News Report 2027 say about TikTok?
+    answerable: false
+
+  - id: none_world_cup
+    category: not_in_files
+    question: How many people watched the 2026 FIFA World Cup final on TV?
+    answerable: false
+
+  - id: none_georgia_gdp
+    category: not_in_files
+    question: What was Georgia's GDP growth rate in 2024?
+    answerable: false
