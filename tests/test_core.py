@@ -51,6 +51,25 @@ Trend: Google declines (-33% year-on-year)."""
     assert "| Jul |" not in charts[0].markdown and "Trend" in charts[0].markdown
 
 
+def test_flat_guessed_series_are_dropped_but_real_rows_kept():
+    out = """### Chart: All countries
+Type: line
+| Jul | Oct | Jan | Apr | Jul |
+|---|---|---|---|---|
+| Google Discover | 4B | 4B | 4B | 4B | 4B |
+| Google Search | 3B | 3B | 3B | 3B | 3B |
+Trend: NO
+### Chart: Barriers
+Type: bar
+| Item | Share |
+| --- | --- |
+| Lack of resources | 62% |
+| None of these | 6% |"""
+    line, bar = parse_readings(out, "", "m")
+    assert "4B" not in line.markdown and "Trend: NO" not in line.markdown
+    assert "62%" in bar.markdown and "6%" in bar.markdown
+
+
 def test_vision_numbers_are_cross_checked_with_page_text():
     out = "### Chart: X\nType: bar\n| a | b |\n| --- | --- |\n| Facebook | 15 |\n| None | 68 |"
     c = parse_readings(out, "Facebook 15 ... none", "m")[0]

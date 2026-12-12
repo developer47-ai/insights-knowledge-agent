@@ -153,13 +153,50 @@ class FallbackLLM:
         raise LLMError("no model available: " + " | ".join(errors))
 
 
+def pick_model(base_url: str, api_key: str) -> str:
+    """For LLM_MODEL=auto: choose the newest stable Gemini Flash model the key can use.
+
+    Model names change often (previews, retirements), so the app asks the API which
+    models exist instead of hard-coding one.
+    """
+    import re
+
+    r = httpx.get(f"{base_url.rstrip('/')}/models", headers={"Authorization": f"Bearer {api_key}"}, timeout=20)
+    r.raise_for_status()
+    ids = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
+    skip = ("lite", "image", "tts", "audio", "live", "embedding", "vision", "learnlm", "robotics")
+    flash = [i for i in ids if "gemini" in i and "flash" in i and not any(s in i for s in skip)]
+
+    def key(i: str):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", i)
+        stable = not any(t in i for t in ("preview", "exp"))
+        return (stable, float(v.group(1)) if v else 0.0, -len(i))
+
+    if not flash:
+        raise LLMError(f"no Gemini Flash model available to this key; models: {ids[:20]}")
+    choice = max(flash, key=key)
+    log.info("LLM_MODEL=auto -> %s", choice)
+    return choice
+
+
 def from_settings(s) -> tuple[FallbackLLM, FallbackLLM]:
     """Build (answer model, router model) chains from settings."""
-    answer = [LLM(s.llm_provider, s.llm_base_url, s.llm_model, s.llm_api_key, s.llm_temperature,
-                  s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort)]
-    router = [LLM(s.llm_provider, s.llm_base_url, s.router_model or s.llm_model, s.llm_api_key, 0.0,
-                  s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort)]
-    if s.fallback_provider and s.fallback_model:
+    has_fallback = bool(s.fallback_provider and s.fallback_model and s.fallback_api_key)
+    model = s.llm_model
+    answer: list[LLM] = []
+    router: list[LLM] = []
+    try:
+        if model in ("", "auto") and s.llm_provider == "openai":
+            model = pick_model(s.llm_base_url, s.llm_api_key)
+        answer.append(LLM(s.llm_provider, s.llm_base_url, model, s.llm_api_key, s.llm_temperature,
+                          s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort))
+        router.append(LLM(s.llm_provider, s.llm_base_url, s.router_model or model, s.llm_api_key, 0.0,
+                          s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort))
+    except Exception as e:  # noqa: BLE001
+        if not has_fallback:
+            raise
+        log.warning("primary model unavailable (%s); using the fallback only", e)
+    if has_fallback:
         answer.append(LLM(s.fallback_provider, s.fallback_base_url, s.fallback_model, s.fallback_api_key,
                           s.llm_temperature, s.llm_timeout_s, reasoning_effort=s.fallback_reasoning_effort))
         router.append(LLM(s.fallback_provider, s.fallback_base_url, s.fallback_router_model or s.fallback_model,

@@ -21,9 +21,23 @@ from tokenizers import Tokenizer
 log = logging.getLogger(__name__)
 
 
+def _cpu_budget() -> float:
+    """CPUs this process may really use (a container quota can be a fraction of one core)."""
+    try:
+        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()
+        if quota != "max":
+            return int(quota) / int(period)
+    except (OSError, ValueError):
+        pass
+    return float(os.cpu_count() or 2)
+
+
 def _session(model_path: str) -> ort.InferenceSession:
     opts = ort.SessionOptions()
-    opts.intra_op_num_threads = max(1, min(8, (os.cpu_count() or 2)))
+    threads = int(os.environ.get("ORT_THREADS", "0")) or max(1, min(8, int(_cpu_budget())))
+    opts.intra_op_num_threads = threads
+    opts.inter_op_num_threads = 1
+    opts.enable_cpu_mem_arena = threads > 1  # keep memory low on small servers
     opts.log_severity_level = 3
     return ort.InferenceSession(model_path, sess_options=opts, providers=["CPUExecutionProvider"])
 

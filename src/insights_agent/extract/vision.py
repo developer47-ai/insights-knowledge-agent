@@ -164,12 +164,24 @@ def parse_readings(output: str, context: str, model: str) -> list[ChartData]:
         if m:
             kind = m.group(1).strip()
         table_lines = [ln for ln in body.splitlines() if ln.strip().startswith("|")]
-        # Drop made-up tables: every value 0, or every value the same (a model guessing)
-        cells = [c.strip() for ln in table_lines[2:] for c in ln.strip().strip("|").split("|")[1:]]
-        values = [c for c in cells if c]
-        if len(values) >= 4 and len(set(values)) == 1:
+        # Drop made-up rows: a series with the same value at every one of 4+ points is a
+        # model filling in an unlabelled line chart, not a reading.
+        guessed = set()
+        for ln in table_lines:
+            vals = [c.strip() for c in ln.strip().strip("|").split("|")[1:] if c.strip()]
+            if len(vals) >= 4 and len(set(vals)) == 1 and not set(vals[0]) <= set("-: "):
+                guessed.add(ln)
+        data_rows = [ln for ln in table_lines[2:] if ln not in guessed]
+        all_vals = [c.strip() for ln in data_rows for c in ln.strip().strip("|").split("|")[1:] if c.strip()]
+        if len(all_vals) >= 4 and len(set(all_vals)) == 1:  # whole table one value, e.g. all 0
+            guessed.update(data_rows)
+            data_rows = []
+        if guessed and not data_rows:
             body = "\n".join(ln for ln in body.splitlines() if not ln.strip().startswith("|"))
-            table_lines = []
+        elif guessed:
+            body = "\n".join(ln for ln in body.splitlines() if ln not in guessed)
+        table_lines = [ln for ln in body.splitlines() if ln.strip().startswith("|")]
+        body = re.sub(r"(?mi)^Trend:\s*NO\s*$\n?", "", body)
         if not body.strip():
             continue
         nums = numbers_in("\n".join(table_lines))

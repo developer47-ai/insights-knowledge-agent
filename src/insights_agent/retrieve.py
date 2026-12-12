@@ -48,10 +48,10 @@ class SearchResult:
 
 
 class Retriever:
-    def __init__(self, index: Index, embedder: Embedder, reranker: Reranker):
+    def __init__(self, index: Index, embedder: Embedder, reranker: Reranker | None):
         self.index = index
         self.embedder = embedder
-        self.reranker = reranker
+        self.reranker = reranker  # None: rank by fusion only (small servers)
         self.bm25 = BM25Okapi([tokenize(p.text) for p in index.passages])
         self.source_of = np.array([p.source_id for p in index.passages])
 
@@ -85,16 +85,22 @@ class Retriever:
         if not cand:
             return SearchResult([], {}, float("-inf"))
 
-        texts = [self.index.passages[i].text for i in cand]
-        rr = self.reranker.score(query, texts)
         boost = boost or {}
+        if self.reranker is not None:
+            rr = self.reranker.score(query, [self.index.passages[i].text for i in cand])
+            top = float(max(rr))
+        else:
+            # fusion score, scaled so a routed file's boost has a similar effect
+            rr = np.array([rrf[i] * 100 for i in cand])
+            top = float(max(dense[i] for i in cand))  # best cosine similarity, for the relevance gate
         by_unit: dict[str, UnitHit] = {}
         source_mass: dict[str, float] = {}
         for i, s in zip(cand, rr):
             p = self.index.passages[i]
             s = float(s)
             source_mass[p.source_id] = source_mass.get(p.source_id, 0.0) + float(np.exp(min(s, 10)))
-            adj = s + boost.get(p.source_id, 0.0)
+            routed = boost.get(p.source_id, 0.0)
+            adj = s + routed if self.reranker is not None else s * (1 + 0.25 * routed)
             h = by_unit.get(p.unit_id)
             if h is None:
                 h = by_unit[p.unit_id] = UnitHit(self.index.units[p.unit_id], adj)
@@ -113,5 +119,4 @@ class Retriever:
                 picked += extra
             picked.sort(key=lambda h: -h.score)
 
-        top = max(float(s) for s in rr)
         return SearchResult(picked, source_mass, top)

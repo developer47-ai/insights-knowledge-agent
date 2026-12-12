@@ -51,11 +51,17 @@ class Settings(BaseSettings):
     rerank_file: str = "onnx/model_int8.onnx"
 
     # Retrieval behaviour
-    top_children: int = 40  # candidates sent to the reranker
+    # The cross-encoder reranker is the most CPU-hungry step; on a 0.1-CPU free server it
+    # is turned off and the (strong, hosted) answer model gets more candidates instead.
+    rerank: bool = True
+    top_children: int = 40  # candidates sent to the reranker (or ranked by fusion alone)
     top_parents: int = 6  # pages/slides/questions given to the answer model
     context_char_budget: int = 14000
-    # Reranker score (logit) below which the best passage is treated as "not about this"
-    min_relevance: float = -4.0
+    # Below these, the best passage is treated as "not about this question":
+    min_relevance: float = -4.0  # reranker logit (rerank on)
+    # embedding cosine (rerank off). Only used together with the router saying "out of
+    # scope": off-topic test questions score ~0.68, real ones ~0.79-0.82.
+    min_similarity: float = 0.70
 
     # Serving
     host: str = "0.0.0.0"

@@ -15,7 +15,7 @@ services:
       - key: LLM_BASE_URL
         value: https://generativelanguage.googleapis.com/v1beta/openai
       - key: LLM_MODEL
-        sync: false
+        value: auto  # newest stable Gemini Flash model the key can use
       - key: LLM_API_KEY
         sync: false
       - key: LLM_REASONING_EFFORT
@@ -34,3 +34,11 @@ services:
         value: low
       - key: VISION_MODE
         value: cache
+      # 0.1 CPU: skip the cross-encoder (measured: same hit rate, 100x faster) and give
+      # the hosted model more candidate slides/pages instead
+      - key: RERANK
+        value: "false"
+      - key: TOP_PARENTS
+        value: "8"
+      - key: CONTEXT_CHAR_BUDGET
+        value: "20000"

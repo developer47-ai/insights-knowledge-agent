@@ -240,7 +240,8 @@ class Agent:
         res = self.retrieve(route, asked)
         t_search = time.time()
         hits = res.hits
-        low = (not hits) or res.top_score < self.s.min_relevance
+        threshold = self.s.min_relevance if self.retriever.reranker is not None else self.s.min_similarity
+        low = (not hits) or res.top_score < threshold
         if not hits or (low and not route.in_scope):
             yield {"type": "sources", "items": self.evidence(hits[:3])}
             yield {

@@ -128,7 +128,8 @@ def to_markdown(report: dict) -> str:
     lines = [
         f"# Evaluation – {report['ran_at']}",
         "",
-        f"Model: {report['config']['model']} · retrieval: {report['config']['embedder']} + {report['config']['reranker']}",
+        f"Model: {report['config']['model']} · retrieval: {report['config']['embedder']} + reranker {report['config']['reranker']}"
+        f" · {report['config'].get('top_units')} units per answer",
         "",
         "| Check | Result |",
         "| --- | --- |",
@@ -156,7 +157,8 @@ async def main_async(only: list[str] | None, label: str) -> dict:
     s = get_settings()
     index = Index(s.index_dir)
     models = s.data_dir / "models"
-    retriever = Retriever(index, Embedder(s.embed_repo, s.embed_file, models), Reranker(s.rerank_repo, s.rerank_file, models))
+    reranker = Reranker(s.rerank_repo, s.rerank_file, models) if s.rerank else None
+    retriever = Retriever(index, Embedder(s.embed_repo, s.embed_file, models), reranker)
     llm, router = from_settings(s)
     agent = Agent(s, index, retriever, llm, router)
     questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
@@ -173,7 +175,8 @@ async def main_async(only: list[str] | None, label: str) -> dict:
         "label": label,
         "config": {"model": " → ".join(m.label for m in llm.chain), "router": " → ".join(m.label for m in router.chain),
                    "embedder": retriever.embedder.name,
-                   "reranker": retriever.reranker.name, "index_built_at": index.build_info.get("built_at"),
+                   "reranker": retriever.reranker.name if retriever.reranker else "off (fusion only)",
+                   "top_units": s.top_parents, "index_built_at": index.build_info.get("built_at"),
                    "vision": index.build_info.get("vision"), "vision_model": index.build_info.get("vision_model")},
         "summary": summarize(rows),
         "results": rows,
@@ -186,12 +189,39 @@ async def main_async(only: list[str] | None, label: str) -> dict:
     return report
 
 
+def retrieval_only(ks=(3, 6, 8, 10)) -> None:
+    """Search quality without any LLM: is a unit holding the answer in the top k?"""
+    s = get_settings()
+    index = Index(s.index_dir)
+    models = s.data_dir / "models"
+    emb = Embedder(s.embed_repo, s.embed_file, models)
+    questions = [q for q in yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"] if q.get("answerable", True)]
+    for label, rr in (("reranker on", Reranker(s.rerank_repo, s.rerank_file, models)), ("reranker off", None)):
+        ret = Retriever(index, emb, rr)
+        hits = {k: 0 for k in ks}
+        top1_source = 0
+        t0 = time.time()
+        for q in questions:
+            res = ret.search(q["question"], k_candidates=s.top_children, k_units=max(ks))
+            ids = [h.unit.id for h in res.hits]
+            for k in ks:
+                hits[k] += bool(set(q["units"]) & set(ids[:k]))
+            top1_source += bool(res.hits and res.hits[0].unit.source_id in q["sources"])
+        n = len(questions)
+        print(f"{label:13s} " + "  ".join(f"hit@{k} {hits[k]}/{n}" for k in ks)
+              + f"  top-1 file {top1_source}/{n}  ({(time.time() - t0) / n:.2f}s/query)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma-separated question ids")
     ap.add_argument("--label", default="", help="free text stored with the results")
+    ap.add_argument("--retrieval-only", action="store_true", help="score search alone (no LLM), reranker on vs off")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING)
+    if args.retrieval_only:
+        retrieval_only()
+        return
     report = asyncio.run(main_async(args.only.split(",") if args.only else None, args.label))
     s = report["summary"]
     print(json.dumps({k: v for k, v in s.items() if k != "by_category"}, indent=1))

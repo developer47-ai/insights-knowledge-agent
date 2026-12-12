@@ -24,7 +24,7 @@ The files it answers from:
 | **1. Gets each file from its source** | `sources.yaml` lists only *where* files live. Every index build downloads them: the Reuters files by direct link (with ETag, so unchanged files aren't re-downloaded), the Georgia files through the Zenodo REST API (record lookup → pick the exact English file by name → download → verify Zenodo's MD5 checksum). No source file is in the repository. |
 | **2. Works on the whole file, including graphs** | PowerPoint: slide text, tables, speaker notes, and **the data behind all 122 native charts, read exactly from the chart XML**. PDF: page text, tables, and every page with a chart is rendered and read by a local vision model (`qwen3-vl:8b`). Word: every question with its instructions and answer-option tables. |
 | **3. Trustworthy, checkable, honest** | Every sentence with a fact carries a citation. Each citation opens a card naming the publication and publisher, the slide/page/question, the exact passage, and a link to the original file (PDFs open at the page). Chart data is labelled *exact* (from the file) or *AI-read (approximate)*. Every number in an answer is looked up in the sources it cites; numbers that can't be found are flagged. If the files don't cover a question, the agent says so and shows the closest material instead of guessing. |
-| **4. Public link, nothing to install** | A single Docker image serving a plain web page. _Hosting: see "Where it runs"._ |
+| **4. Public link, nothing to install** | A single Docker image serving a plain web page, hosted on Render's free tier; answers from Gemini's free API with Groq as fallback. See "Where it runs". |
 | **5. Checked, and shows how** | 37 questions with hand-checked answers (incl. chart-only facts, follow-ups, cross-file and unanswerable questions), scored automatically on routing, retrieval, correctness, citation and honesty; plus unit tests on the real files. Results are published in the app. |
 
 ---
@@ -86,7 +86,8 @@ sources.yaml│ fetch ─► extract ──────────────�
 | Extract once at ingestion, cache chart readings | Chart reading takes minutes per page on a laptop; doing it once makes answers fast and lets readings be inspected | Sending page images to a vision model at question time (slow, costly, unrepeatable) |
 | Native chart XML for PowerPoint | Exact numbers, free, instant | Rendering slides and reading them with a vision model (approximate, and slower) |
 | Local Ollama vision model (`qwen3-vl:8b-instruct`) | Free, private, no rate limits; tested 4B vs 8B on this data | Paid vision APIs; OCR-only models (they read text but not chart structure) |
-| Hybrid search + cross-encoder reranker, in-process ONNX | Survey questions hinge on exact terms (countries, platforms, Q-numbers) *and* paraphrase; ~1 s per query on CPU; identical vectors on laptop and server | A hosted vector database (another account and service for ~650 passages); embeddings-only search |
+| Hybrid search (BM25 + embeddings, reciprocal rank fusion), in-process ONNX | Survey questions hinge on exact terms (countries, platforms, Q-numbers) *and* paraphrase; identical vectors on laptop and server | A hosted vector database (another account and service for ~650 passages); embeddings-only search |
+| Cross-encoder reranker: on locally, off on the free server | Measured on the 32 answerable test questions: the answer unit is in the top 8 for 30/32 either way (top 3: 29 with, 30 without); the reranker costs ~3 s per query on a laptop and ~4 minutes on 0.1 CPU, and pushed memory to 508/512 MB. The server instead gives the hosted model 8 units | Keeping it everywhere (too slow and memory-hungry for the free tier) |
 | Whole slide/page as the answer context | Charts, footnotes and bases stay together; citations point to something openable | Fixed-size text chunks (split tables from their titles, uncheckable citations) |
 | Soft routing with an LLM + file catalog | Explains *which file* and handles follow-ups; boost not filter keeps recall | Hard filtering by router (one mistake = wrong answer); separate agents per file |
 | Deterministic evaluation | Transparent, repeatable, cheap | Only an LLM-as-judge (adds its own errors) |
@@ -158,7 +159,21 @@ Models used by default (all free):
 
 ## Where it runs
 
-_To follow._
+| Part | Where | Why |
+|---|---|---|
+| Web app + retrieval | Render free web service (Docker, 0.1 CPU / 512 MB) | Free, public HTTPS link, deploys from the private GitHub repo on every push (`render.yaml`) |
+| Index | Built inside the Docker image at build time | Every build downloads the four files from their sources and re-extracts them; the running app only loads the index (~280 MB RAM), so it starts quickly after the free tier's idle sleep |
+| Chart readings | `derived/vision/` in the repo | A free server can't run a vision model; readings are made locally with Ollama and reused when a page renders to the same image |
+| Answer + routing model | Gemini Flash (Google AI Studio free tier), falling back to `gpt-oss-120b` on Groq's free tier | Strong, fast models at no cost; the fallback keeps the link working when one free daily quota runs out |
+
+Free-tier trade-offs: the service sleeps after 15 minutes without visitors, so the first
+question after a quiet spell waits about a minute while it wakes; free model quotas cap the
+number of questions per day.
+
+Alternatives considered: running everything on a laptop with Ollama behind a tunnel (free and
+private, but the link dies when the laptop sleeps and answers take 30–90 s on CPU); Hugging Face
+Spaces (Docker Spaces now need a paid plan); Ollama Cloud (no free usage any more); Google Cloud
+Run (faster cold starts, but needs a card on file).
 
 ## Limitations and what I'd do next
 
