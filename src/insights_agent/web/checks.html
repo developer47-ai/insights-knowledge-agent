@@ -49,7 +49,20 @@
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pct = (o) => o.total ? Math.round(100 * o.passed / o.total) + "%" : "–";
-    fetch("/api/checks").then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((rep) => {
+    // name the source of every answer shown (publication + slide/page/question)
+    let SRC = {};
+    const where = (uid) => {
+      const [sid, kind, num] = uid.split(":");
+      const s = SRC[sid];
+      const name = s ? `${s.short_name} (${s.publisher})` : sid;
+      const loc = kind === "slide" ? `slide ${num}` : kind === "page" ? `PDF page ${num}` : kind === "question" ? `Q${num}` : kind;
+      return `${name}, ${loc}`;
+    };
+    Promise.all([
+      fetch("/api/checks").then((r) => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch("/api/sources").then((r) => r.ok ? r.json() : []).catch(() => []),
+    ]).then(([rep, sources]) => {
+      sources.forEach((x) => { SRC[x.id] = x; });
       const s = rep.summary, c = rep.config;
       const kpi = (o, l) => `<div class="kpi"><div class="v">${o.passed}/${o.total}</div><div class="l">${l} (${pct(o)})</div></div>`;
       document.getElementById("summary").innerHTML = `
@@ -72,7 +85,8 @@
             if (r.missing_facts && r.missing_facts.length) notes.push(`missing: ${esc(JSON.stringify(r.missing_facts))}`);
           } else notes.push(r.not_found ? "said not in files ✓" : "answered anyway ✗");
           if (r.numbers) notes.push(`numbers ${r.numbers_supported}/${r.numbers}`);
-          return `<tr><td>${esc(r.question)}<details class="ans"><summary>answer</summary><div>${esc(r.answer)}</div></details></td>
+          const cited = (r.cited_units || []).map((u) => esc(where(u))).join("; ");
+          return `<tr><td>${esc(r.question)}<details class="ans"><summary>answer</summary><div>${esc(r.answer)}</div>${cited ? `<p class="meta">Sources cited: ${cited}</p>` : ""}</details></td>
             <td><span class="cat">${esc(r.category.replace(/_/g, " "))}</span></td>
             <td class="${r.answer_ok ? "pass" : "fail"}">${r.answer_ok ? "Pass" : "Fail"}</td>
             <td>${notes.join(" · ")} · ${r.seconds}s</td></tr>`;

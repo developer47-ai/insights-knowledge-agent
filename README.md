@@ -128,15 +128,16 @@ were fixed before the next:
 |---|---|---|---|---|---|---|---|
 | 1 | 31/37 | 30/32 | 30/32 | 22/32 | 34/37 | 155/168 | `gpt-oss` cites as 【5】 (→ normalised, prompt tightened); prompt example made the model credit the wrong report (→ removed); answers cut off by reasoning tokens (→ higher limit); Groq's 8,000 tokens/min free limit (→ smaller context, paced runs) |
 | 2 | 32/37 | 31/32 | 30/32 | 26/32 | 34/37 | 99/101 | long pages cut before the answering sentence (→ matched passages first); a big "37%" call-out lost its meaning (→ "headline figure" labels); router sent a global question to the Georgia file (→ country rule, two boost-free slots) |
-| 3 | 33/37 | 32/32 | 32/32 | 30/32 | 36/37 | 99/103 | two deck charts showed "8200%" (literal `0\%` format read as a percentage → fixed); a US slide quoted as if global (→ prompt: say which country each figure is for); Groq's 200,000 tokens/day free limit reached mid-run (→ answers continued on Gemini Flash-Lite) |
+| 3 | 33/37 | 32/32 | 32/32 | 30/32 | 36/37 | 99/103 | two deck charts showed "8200%" (literal `0\%` format read as a percentage → fixed); a US slide quoted as if global (→ prompt: say which country each figure is for); "2026" split into "202" by the number check, raising false warnings (→ fixed); uncited commentary not caught (→ flagged to the reader) |
+| **4 (final)** | **36/37** | **32/32** | **32/32** | **31/32** | **37/37** | **177/178** | Groq's 200,000 tokens/day free limit was reached again during the run, so most answers came from the fallback models (Gemini Flash-Lite, Groq Qwen 3.8 27B) – the chain kept quality up |
 
 Median answer time on the server profile: ~2 s. The latest run's details are on the app's
 `/checks` page and in `eval/results/latest.md`.
 
-What the remaining misses are: a US-only slide quoted without saying so; a follow-up answered
-as "not in the files" by the backup model; one answer leaving out the overall TikTok figure.
-None was a wrong number presented as fact – every answer's numbers are checked against the
-cited source, and the few not found verbatim (e.g. a computed "−12 points") are flagged in the UI.
+The remaining miss: a question about TV vs social media, answered with a US-only slide's figures
+without saying they are for the US (the slide's text barely says so). The citation card shows the
+slide, so a reader can see it. No answer presented a wrong number as fact: every number is checked
+against the cited source, and the one not found verbatim was flagged in the UI.
 
 ---
 

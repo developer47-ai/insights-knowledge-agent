@@ -1,24 +1,24 @@
 {
- "ran_at": "2026-12-13T18:07:35+00:00",
- "label": "public-link settings: Groq gpt-oss-120b -> Gemini 3.5 Flash-Lite -> Groq qwen3.8-27b; reranker off; 6 units; 20 s between questions",
+ "ran_at": "2026-12-13T21:57:21+00:00",
+ "label": "final: public-link settings (Groq gpt-oss-120b -> Gemini 3.5 Flash-Lite -> Groq qwen3.8-27b; reranker off; 6 units)",
  "config": {
   "model": "openai/gpt-oss-120b (groq) → gemini-3.5-flash-lite (gemini) → qwen/qwen3.8-27b (groq) → qwen3.5:9b (ollama)",
   "router": "openai/gpt-oss-20b (groq) → gemini-3.5-flash-lite (gemini) → qwen3.5:9b (ollama)",
   "embedder": "nomic-ai/nomic-embed-text-v1.5/onnx/model_int8.onnx",
   "reranker": "off (fusion only)",
   "top_units": 6,
-  "index_built_at": "2026-12-13T15:43:33+00:00",
+  "index_built_at": "2026-12-13T18:53:52+00:00",
   "vision": {
-   "cached": 74,
-   "called": 0,
+   "cached": 73,
+   "called": 1,
    "skipped": 0,
-   "seconds": 0.0
+   "seconds": 122.87875628471375
   },
   "vision_model": "qwen3-vl:8b-instruct"
  },
  "summary": {
   "answer_ok": {
-   "passed": 33,
+   "passed": 36,
    "total": 37
   },
   "route_ok": {
@@ -30,30 +30,30 @@
    "total": 32
   },
   "citation_ok": {
-   "passed": 30,
+   "passed": 31,
    "total": 32
   },
   "refusal_ok": {
-   "passed": 36,
+   "passed": 37,
    "total": 37
   },
   "numbers": {
-   "supported": 99,
-   "total": 103
+   "supported": 177,
+   "total": 178
   },
-  "median_seconds": 1.8,
+  "median_seconds": 2.3,
   "by_category": {
    "native_chart": {
     "total": 7,
-    "answer_ok": 5
+    "answer_ok": 6
    },
    "text": {
     "total": 13,
-    "answer_ok": 12
+    "answer_ok": 13
    },
    "follow_up": {
     "total": 1,
-    "answer_ok": 0
+    "answer_ok": 1
    },
    "table": {
     "total": 1,
@@ -101,12 +101,12 @@
     "dnr2026:slide:14"
    ],
    "not_found": false,
-   "answer": "In 2026, 56 % of people said they got news from social media and video networks, compared with 45 % who got news from TV【4】.",
+   "answer": "In 2026, 56 % of people said they got news from social‑media and video networks, while 45 % said they got news from TV [4].",
    "refusal_ok": true,
    "numbers": 3,
    "numbers_supported": 3,
    "unsupported": [],
-   "seconds": 2.2,
+   "seconds": 1.8,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [
@@ -137,22 +137,24 @@
     "dnr2026:slide:17"
    ],
    "cited_units": [
-    "dnr2026:slide:13",
-    "dnr2026:slide:14"
+    "dnr2026:slide:13"
    ],
    "not_found": false,
-   "answer": "TV’s share as a news source fell from 52% in 2021 to 45% in 2026, a decline of 7 percentage points【4】【5】.",
+   "answer": "TV’s share as a news source fell from 64% in 2021 to 52% in 2026, a decline of 12 percentage points【4】. \n\n- 2021: 64% of respondents said they got news from TV【4】.  \n- 2026: 52% said they got news from TV【4】.  \n- Change: –12 pp (percentage‑point drop).",
    "refusal_ok": true,
-   "numbers": 4,
-   "numbers_supported": 4,
-   "unsupported": [],
-   "seconds": 1.5,
+   "numbers": 10,
+   "numbers_supported": 9,
+   "unsupported": [
+    {
+     "number": "12",
+     "sentence": "TV’s share as a news source fell from 64% in 2021 to 52% in 2026, a decline of 12 percentage points ."
+    }
+   ],
+   "seconds": 1.4,
    "route_ok": true,
    "retrieval_ok": true,
-   "missing_facts": [
-    "64%"
-   ],
-   "answer_ok": false,
+   "missing_facts": [],
+   "answer_ok": true,
    "citation_ok": true,
    "cited_sources_ok": true
   },
@@ -179,12 +181,12 @@
     "dnr2026:slide:35"
    ],
    "not_found": false,
-   "answer": "The overall level of trust in news in 2026 is 37% [1]",
+   "answer": "The overall level of trust in news in 2026 is 37% [1].",
    "refusal_ok": true,
    "numbers": 2,
    "numbers_supported": 2,
    "unsupported": [],
-   "seconds": 1.3,
+   "seconds": 1.0,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -212,21 +214,20 @@
     "dnr2026:slide:73"
    ],
    "cited_units": [
-    "dnr2026:slide:36",
-    "dnr2026:slide:35"
+    "dnr2026:slide:36"
    ],
    "not_found": false,
-   "answer": "Trust in news fell by 10 percentage points in the Philippines [1][2]",
+   "answer": "Trust in news fell by 10 percentage points in the Philippines【1】.",
    "refusal_ok": true,
    "numbers": 1,
    "numbers_supported": 1,
    "unsupported": [],
-   "seconds": 1.3,
+   "seconds": 1.5,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
    "answer_ok": true,
-   "citation_ok": true,
+   "citation_ok": false,
    "cited_sources_ok": true
   },
   {
@@ -253,23 +254,16 @@
     "dnr2026:slide:30"
    ],
    "not_found": false,
-   "answer": "- In the Reuters Institute Digital News Report 2026, 63 % of respondents in **Croatia** say they often or sometimes avoid the news, the highest level among the listed countries [1].  \n- Turkey and Bulgaria each report 60 % of respondents who often or sometimes avoid the news [1].  \n\nThe report does not provide an overall proportion across all surveyed markets.",
+   "answer": "- 42% of people say they often or sometimes avoid the news these days [1]  \n- The highest proportion is in Croatia, where 63% report often or sometimes avoiding the news [1]",
    "refusal_ok": true,
-   "numbers": 3,
+   "numbers": 2,
    "numbers_supported": 2,
-   "unsupported": [
-    {
-     "number": "202",
-     "sentence": "- In the Reuters Institute Digital News Report 2026, 63 % of respondents in **Croatia** say they often or sometimes avoid the news, the highest level among the listed countries  ."
-    }
-   ],
-   "seconds": 1.9,
+   "unsupported": [],
+   "seconds": 1.0,
    "route_ok": true,
    "retrieval_ok": true,
-   "missing_facts": [
-    "42%"
-   ],
-   "answer_ok": false,
+   "missing_facts": [],
+   "answer_ok": true,
    "citation_ok": true,
    "cited_sources_ok": true
   },
@@ -297,12 +291,12 @@
     "dnr2026:slide:13"
    ],
    "not_found": false,
-   "answer": "10% of people said they used AI chatbots as a source of news in the last week [1][5]",
+   "answer": "10% of people reported using AI chatbots as a source of news in the last week [5].\n\n- The overall figure comes from the Reuters Institute’s *Digital News Report 2026* slide on “Sources of news” [5].\n- In the same report, usage rates vary by country, e.g., South Korea 14%, Brazil 13%, Greece 12%, Indonesia 12%, Malaysia 11%, Peru 11%, Switzerland 10%, and the United States 6% [1].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 8,
+   "numbers_supported": 8,
    "unsupported": [],
-   "seconds": 1.6,
+   "seconds": 1.2,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -329,22 +323,22 @@
     "trends2026:page:37",
     "trends2026:page:32"
    ],
-   "cited_units": [],
-   "not_found": true,
-   "answer": "I could not find this in the files. The files provide the percentage of people under 35 who use AI chatbots for news (16%) but do not give an absolute number of users.",
-   "refusal_ok": false,
-   "numbers": 0,
-   "numbers_supported": 0,
+   "cited_units": [
+    "dnr2026:slide:61"
+   ],
+   "not_found": false,
+   "answer": "16% of people under 35 reported using AI chatbots as a source of news in the last week [1].",
+   "refusal_ok": true,
+   "numbers": 2,
+   "numbers_supported": 2,
    "unsupported": [],
-   "seconds": 1.6,
+   "seconds": 1.1,
    "route_ok": true,
    "retrieval_ok": true,
-   "missing_facts": [
-    "16%"
-   ],
-   "answer_ok": false,
-   "citation_ok": false,
-   "cited_sources_ok": false
+   "missing_facts": [],
+   "answer_ok": true,
+   "citation_ok": true,
+   "cited_sources_ok": true
   },
   {
    "id": "dnr_gateways",
@@ -366,15 +360,16 @@
     "georgia_report:page:5"
    ],
    "cited_units": [
-    "dnr2026:slide:24"
+    "dnr2026:slide:24",
+    "dnr2026:slide:25"
    ],
    "not_found": false,
-   "answer": "The main gateway to online news is **social media**, used by **33 %** of respondents【1】.  \nThe share that use **search** as their main way to reach news is **23 %**【1】.",
+   "answer": "According to the *Digital News Report 2026 (slides)* by the Reuters Institute for the Study of Journalism, social media is the main gateway to online news, with an overall share of 33% (30% for those aged 35+ and 43% for U35s) [1][2]. \n\n* **Search as main gateway:** 23% overall use search as their main way in (23% for those aged 35+ and 22% for U35s) [1][2].",
    "refusal_ok": true,
-   "numbers": 2,
-   "numbers_supported": 2,
+   "numbers": 8,
+   "numbers_supported": 8,
    "unsupported": [],
-   "seconds": 1.5,
+   "seconds": 7.3,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -402,15 +397,17 @@
     "dnr2026:slide:35"
    ],
    "cited_units": [
-    "dnr2026:slide:47"
+    "dnr2026:slide:47",
+    "dnr2026:slide:45",
+    "dnr2026:slide:43"
    ],
    "not_found": false,
-   "answer": "- About 20 % of respondents use TikTok for news globally [1]  \n- In the United States, 10 % use TikTok for news [1]  \n- In the United Kingdom, 7 % use TikTok for news [1]  \n\nThus the U.S. share is roughly three percentage points higher than the U.K. share.",
+   "answer": "According to the Digital News Report 2026 (slides) — Reuters Institute for the Study of Journalism, 20% of people use TikTok for news overall [1][3]. \n\n* Among 18–24-year-olds, 22% use TikTok for news [2].\n* In the USA, 10% of people use TikTok for news [1].\n* In the UK, 7% of people use TikTok for news [1].",
    "refusal_ok": true,
-   "numbers": 3,
-   "numbers_supported": 3,
+   "numbers": 7,
+   "numbers_supported": 7,
    "unsupported": [],
-   "seconds": 1.7,
+   "seconds": 3.6,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -441,12 +438,12 @@
     "dnr2026:slide:86"
    ],
    "not_found": false,
-   "answer": "The overall share of people who have paid for online news in the “pay basket” of 20 markets is 17% [1].  \nThe country with the highest share is Norway, where 40% of respondents pay for online news [1].",
+   "answer": "The average across the 'pay basket' of 20 markets is **17%** (down 1pp year-on-year) [1].\n\nThe highest country is **Norway at 40%** [1].",
    "refusal_ok": true,
-   "numbers": 3,
-   "numbers_supported": 3,
+   "numbers": 4,
+   "numbers_supported": 4,
    "unsupported": [],
-   "seconds": 2.0,
+   "seconds": 20.8,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -469,20 +466,20 @@
     "dnr2026:slide:28",
     "dnr2026:slide:29",
     "dnr2026:slide:17",
+    "dnr2026:slide:41",
     "dnr2026:slide:70",
-    "dnr2026:slide:30",
-    "dnr2026:slide:41"
+    "dnr2026:slide:54"
    ],
    "cited_units": [
     "dnr2026:slide:28"
    ],
    "not_found": false,
-   "answer": "Interest in news among Spaniards has fallen sharply, dropping from 85 % in 2015 to 54 % in 2026 —a decline of 31 percentage points over the period [1]. \n\n- 2015: 85 %  \n- 2016: 84 %  \n- 2017: 82 %  \n- 2018: 83 % (small rise)  \n- 2019: 76 %  \n- 2020: 69 %  \n- 2021: 67 %  \n- 2022: 55 % (large drop)  \n- 2023: 51 %  \n- 2024: 52 % (slight rise)  \n- 2025: 51 %  \n- 2026: 54 % (partial recovery)  \n\nOverall trend: a steady decline with a brief uptick in 2018 and modest recovery in 2024‑2026.",
+   "answer": "Interest in news in Spain fell from 85% in 2015 to 54% in 2026, a drop of 34 percentage points over the decade [1].\n\nThe decline was not linear — it was steepest between 2019 and 2023 (76% → 51%), then stabilised and even ticked up slightly to 54% in 2026 [1].\n\nSpain is listed among the \"selected countries with largest falls in the past decade\" in the Digital News Report 2026 [1].",
    "refusal_ok": true,
-   "numbers": 31,
-   "numbers_supported": 31,
+   "numbers": 12,
+   "numbers_supported": 12,
    "unsupported": [],
-   "seconds": 2.0,
+   "seconds": 21.9,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -513,17 +510,12 @@
     "dnr2026:slide:3"
    ],
    "not_found": false,
-   "answer": "2,052 respondents were surveyed in the UK for the Digital News Report 2026【3】",
+   "answer": "According to the Digital News Report 2026 by the Reuters Institute for the Study of Journalism, 2,052 respondents were surveyed in the UK [3].",
    "refusal_ok": true,
    "numbers": 2,
-   "numbers_supported": 1,
-   "unsupported": [
-    {
-     "number": "202",
-     "sentence": "2,052 respondents were surveyed in the UK for the Digital News Report 2026"
-    }
-   ],
-   "seconds": 1.6,
+   "numbers_supported": 2,
+   "unsupported": [],
+   "seconds": 2.2,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -551,20 +543,21 @@
     "dnr2026:slide:3"
    ],
    "cited_units": [
+    "dnr2026:slide:4",
     "dnr2026:slide:2"
    ],
    "not_found": false,
-   "answer": "The Digital News Report 2026 covers **48 markets** and includes **97,520 respondents** in total【2】.",
+   "answer": "The Digital News Report 2026 covers 48 markets and 97,520 respondents in total [1][2].",
    "refusal_ok": true,
    "numbers": 3,
    "numbers_supported": 3,
    "unsupported": [],
-   "seconds": 1.4,
+   "seconds": 2.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
    "answer_ok": true,
-   "citation_ok": false,
+   "citation_ok": true,
    "cited_sources_ok": true
   },
   {
@@ -585,18 +578,19 @@
     "dnr2026:slide:36",
     "dnr2026:slide:39",
     "trends2026:page:24",
-    "trends2026:page:28"
+    "dnr2026:slide:93"
    ],
    "cited_units": [
-    "dnr2026:slide:59"
+    "dnr2026:slide:59",
+    "trends2026:page:24"
    ],
    "not_found": false,
-   "answer": "News creators are perceived as less trustworthy than traditional news brands, with respondents rating them 11 percentage points lower on trustworthiness【1】.",
+   "answer": "News creators are seen as **less trustworthy** than traditional news brands. In the Digital News Report 2026, among all respondents who consume content from news creators, the net difference between those saying creators are \"more\" vs. \"less\" trustworthy than traditional news brands is **−11%** [1].\n\nFor context, the same slide shows creators are also rated lower than traditional brands on impartiality (−14%) and knowledgeable (−4%), but higher on being easy to understand (+18%), entertaining (+19%), and relatable (+34%) [1].\n\nThe Reuters Institute's *Trends and Predictions 2026* report notes that creator content is largely focused on opinion rather than news, and that unlike journalistic institutions, creators have no obligation to report the news fairly and accurately [5].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 8,
+   "numbers_supported": 8,
    "unsupported": [],
-   "seconds": 1.8,
+   "seconds": 22.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -624,15 +618,16 @@
     "dnr2026:slide:68"
    ],
    "cited_units": [
-    "dnr2026:slide:74"
+    "dnr2026:slide:74",
+    "dnr2026:slide:71"
    ],
    "not_found": false,
-   "answer": "People on the political left in the UK rate media coverage of immigration –61% (the difference between those saying the media do a good job and those saying it does a bad job)【1】.",
+   "answer": "In the UK, people on the political left rate the media's coverage of immigration at **-61%** (the difference between those saying the media do a \"good job\" and those saying a \"bad job\"), making them the most dissatisfied group with immigration coverage [1].\n\nFor comparison, the UK overall figure for immigration is -37% [5], and those on the right rate it at -40% [1].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 3,
+   "numbers_supported": 3,
    "unsupported": [],
-   "seconds": 1.5,
+   "seconds": 21.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -664,10 +659,10 @@
     "trends2026:page:5"
    ],
    "not_found": false,
-   "answer": "News leaders are only modestly confident about journalism’s prospects in 2026, with about 38 % saying they are confident [2][1].  \n\n- This confidence level is 22 percentage points lower than in 2022.  \n- The same 38 % figure appears in the broader survey of publishers.  \n- The remaining respondents are split between neutral (44 %) and not confident (18 %).  \n- Base sample sizes: 2022 = 246 respondents; 2026 = 280 respondents.  \n- The confidence drop reflects concerns about AI, political attacks, and declining traffic.",
+   "answer": "According to the Reuters Institute for the Study of Journalism’s *Trends and Predictions 2026* report, only around a third (38%) of a sample of editors, CEOs, and digital executives are confident about the prospects for journalism in the year ahead, which is 22 percentage points lower than the 2022 figure [1][2]. \n\n* **Confident:** 38% (down 22pp from 60% in 2022) [1]\n* **Neutral:** 44% (up from 30% in 2022) [1]\n* **Not confident:** 18% (up from 10% in 2022) [1]",
    "refusal_ok": true,
-   "numbers": 10,
-   "numbers_supported": 10,
+   "numbers": 14,
+   "numbers_supported": 14,
    "unsupported": [],
    "seconds": 2.2,
    "route_ok": true,
@@ -701,17 +696,12 @@
     "trends2026:page:12"
    ],
    "not_found": false,
-   "answer": "Publishers anticipate a substantial drop in search‑engine traffic over the next three years, with most forecasts pointing to a decline of around 40‑45%.\n\n- Around half (53%) of publishers are confident about their own business prospects, but expect traffic from search engines to fall **by more than 40%** over the next three years【1】.  \n- In the Reuters Institute “Answer Engines” section, respondents expect search‑engine traffic to **almost halve (‑43%)** in the same period【2】.",
+   "answer": "According to the Reuters Institute for the Study of Journalism report (*Trends and Predictions 2026*), publishers expect traffic from search engines to decline by more than 40% (or almost halve, at -43%) over the next three years [1][2]. \n\n* **Overall expectation:** Publishers surveyed expect search traffic to decline by more than 40% [1] or almost halve (-43%) [2] over the next three years (Base = 268) [2].\n* **Varying estimates:** A few optimists believe the negative impact will be less than 20%, while around a fifth of respondents expect a loss of more than 75% of their company's search traffic [2].",
    "refusal_ok": true,
-   "numbers": 5,
-   "numbers_supported": 4,
-   "unsupported": [
-    {
-     "number": "45",
-     "sentence": "Publishers anticipate a substantial drop in search‑engine traffic over the next three years, with most forecasts pointing to a decline of around 40‑45%."
-    }
-   ],
-   "seconds": 1.8,
+   "numbers": 8,
+   "numbers_supported": 8,
+   "unsupported": [],
+   "seconds": 1.9,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -739,15 +729,16 @@
     "trends2026:page:20"
    ],
    "cited_units": [
-    "trends2026:page:13"
+    "trends2026:page:13",
+    "trends2026:page:12"
    ],
    "not_found": false,
-   "answer": "Referral traffic from Google Search fell 33% year‑on‑year globally according to Chartbeat data【1†L31-L34】.",
+   "answer": "Referral traffic from Google Search fell by **33%** year-on-year globally (Nov 2024–Nov 2025), according to Chartbeat data covering 2,576 sites worldwide [1][3].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 4,
+   "numbers_supported": 4,
    "unsupported": [],
-   "seconds": 1.4,
+   "seconds": 21.3,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -779,12 +770,12 @@
     "trends2026:page:41"
    ],
    "not_found": false,
-   "answer": "60% of news leaders expect agentic AI tools to have a **large** impact on the news industry【2】.  \n\n- 75% expect a **large or very large** impact overall【1】.",
+   "answer": "**75%** of respondents expect agentic AI tools to have a \"large\" or \"very large\" impact on the news industry in the near future [1][2].\n\nBreaking that down from the survey (base = 265):\n- Very large impact: 15%\n- Large impact: 60%\n- Small impact: 18%\n- Very small/no impact: 3%\n- Don't know: 4%\n\n[2]",
    "refusal_ok": true,
-   "numbers": 2,
-   "numbers_supported": 2,
+   "numbers": 7,
+   "numbers_supported": 7,
    "unsupported": [],
-   "seconds": 1.9,
+   "seconds": 21.2,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -816,12 +807,12 @@
     "trends2026:page:38"
    ],
    "not_found": false,
-   "answer": "The biggest revenue focus for publishers this year is subscription / membership, with 76 % of respondents naming it the most important stream【1†L1-L3】【2†L9-L12】.",
+   "answer": "According to the Reuters Institute for the Study of Journalism *Trends and Predictions 2026* report, subscription and membership (paid content) remain the biggest revenue focus for publishers at 76% [1][2]. \n\n* **Commercial publishers:** 76% focus on subscription/membership (ongoing payments), which is the top expected commercial publisher revenue stream for 2026 (base: 259 respondents from commercial publishers, excluding publicly funded broadcasters) [2].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 5,
+   "numbers_supported": 5,
    "unsupported": [],
-   "seconds": 1.6,
+   "seconds": 1.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -849,15 +840,16 @@
     "trends2026:page:4"
    ],
    "cited_units": [
-    "trends2026:page:40"
+    "trends2026:page:40",
+    "trends2026:page:39"
    ],
    "not_found": false,
-   "answer": "The survey found that the biggest barrier to innovation in news companies is a lack of resources to deliver innovation (62% of respondents)【1】.",
+   "answer": "The main barrier to innovation in news companies is **lack of resources to deliver innovation**, cited by 62% of respondents (base = 261) in the Reuters Institute's Trends and Predictions 2026 survey [1][4].\n\nOther notable barriers from the same question:\n\n- Lack of alignment between different groups (e.g. competing silos) – 48% [1]\n- Lack of skills in defining the right solutions – 33% [1]\n- Lack of skills to deliver those solutions (e.g. hiring, keeping tech/data talent) – 33% [1]\n- Lack of clear strategy from the top – 25% [1]",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 7,
+   "numbers_supported": 7,
    "unsupported": [],
-   "seconds": 1.6,
+   "seconds": 21.2,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -888,12 +880,12 @@
     "trends2026:page:45"
    ],
    "not_found": false,
-   "answer": "280 people completed the Trends and Predictions 2026 survey, and respondents came from 51 countries and territories【1】.",
+   "answer": "According to the Reuters Institute for the Study of Journalism's *Trends and Predictions 2026* report, 280 people took part in the survey from 51 countries and territories [1].",
    "refusal_ok": true,
    "numbers": 3,
    "numbers_supported": 3,
    "unsupported": [],
-   "seconds": 1.5,
+   "seconds": 1.8,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -922,15 +914,17 @@
    ],
    "cited_units": [
     "georgia_report:page:5",
+    "georgia_report:page:6",
+    "georgia_report:page:15",
     "georgia_report:page:14"
    ],
    "not_found": false,
-   "answer": "Yes. In Georgia online platforms are now the primary source of news, with 51 % of people using social media and messaging apps compared with only 44 % who rely on television【1】. The survey also notes that the main source of news content has shifted to online platforms, while television falls to 44 %【4】.",
+   "answer": "**Yes.** In Georgia, online platforms have surpassed television as the primary source of news: 51% of people use social media and messaging apps, while 44% choose television [1][3][4].\n\nThe divide is sharpest by age:\n\n| Age group | Social media & messaging apps | Television |\n|---|---|---|\n| 18–34 | 82% | 13% |\n| 35–54 | 54% | 39% |\n| 55+ | 20% | 77% |\n\nSource: Georgia Media Consumption Survey 2024, CRRC-Georgia [3].\n\nAmong social media platforms, Facebook (88%) and YouTube (56%) are the most used for news, with TikTok rising in popularity [2].",
    "refusal_ok": true,
-   "numbers": 3,
-   "numbers_supported": 3,
+   "numbers": 15,
+   "numbers_supported": 15,
    "unsupported": [],
-   "seconds": 2.2,
+   "seconds": 21.5,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -958,15 +952,16 @@
     "georgia_questionnaire:question:4"
    ],
    "cited_units": [
+    "georgia_report:page:13",
     "georgia_report:page:12"
    ],
    "not_found": false,
-   "answer": "About 29% of Georgians consider their news media to be free from undue political influence, combining those who say it is completely free (10%) and somewhat free (19%)【2】.",
+   "answer": "According to the Georgia Media Consumption Survey 2024, 29% of respondents consider Georgian news media to be somewhat or completely free from political influence [1]. Specifically, at the national level, 10% believe it is completely free and 19% believe it is somewhat free [2].",
    "refusal_ok": true,
-   "numbers": 3,
-   "numbers_supported": 3,
+   "numbers": 4,
+   "numbers_supported": 4,
    "unsupported": [],
-   "seconds": 1.8,
+   "seconds": 1.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -994,15 +989,16 @@
     "georgia_questionnaire:question:20"
    ],
    "cited_units": [
+    "georgia_report:page:29",
     "georgia_report:page:28"
    ],
    "not_found": false,
-   "answer": "15% of Georgians who follow influencers or bloggers do so on Facebook [2]",
+   "answer": "**15%** of those who interact with posts on social media (N=1,618) report following personalities/influencers/bloggers on Facebook [2].\n\nNote: This is not the percentage of all Georgians — it is the share among the subset who interact with posts on social media. Overall, 68% of internet users report not following any online bloggers, influencers, or personalities at all [1].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 3,
+   "numbers_supported": 3,
    "unsupported": [],
-   "seconds": 1.7,
+   "seconds": 21.8,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1034,12 +1030,12 @@
     "georgia_report:page:9"
    ],
    "not_found": false,
-   "answer": "39% of respondents said they didn’t know what effect the Law on Transparency of Foreign Influence might have on media freedom and democracy in Georgia【1】【2】.",
+   "answer": "According to the Georgia Media Consumption Survey 2024 report by CRRC-Georgia, 39% of people in Georgia did not know what effect the new Law on Transparency of Foreign Influence might have on media freedom and democracy [1][2].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 2,
+   "numbers_supported": 2,
    "unsupported": [],
-   "seconds": 1.6,
+   "seconds": 1.9,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1071,12 +1067,12 @@
     "georgia_report:page:61"
    ],
    "not_found": false,
-   "answer": "The Georgia Media Consumption Survey 2024 conducted **2,421 interviews**【1】【4】.",
+   "answer": "The Georgia Media Consumption Survey 2024 conducted **2,421 face‑to‑face interviews** nationwide【1】【4】.",
    "refusal_ok": true,
    "numbers": 2,
    "numbers_supported": 2,
    "unsupported": [],
-   "seconds": 2.0,
+   "seconds": 1.4,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1107,12 +1103,12 @@
     "georgia_questionnaire:question:3"
    ],
    "not_found": false,
-   "answer": "The Georgia Media Consumption Survey offered the following answer options for the question “In your opinion, to what extent is Georgian news media free from undue political influence?” [1]  \n\n- Completely free [1]  \n- Somewhat free [1]  \n- Neither free, nor influenced [1]  \n- Somewhat Influenced [1]  \n- Completely influenced [1]  \n- (Don’t know) [1]  \n- (Refuse to answer) [1]",
+   "answer": "The Georgia Media Consumption Survey 2024 (Q3) offered the following answer options for \"In your opinion, to what extent is Georgian news media free from undue political influence?\":\n\n- Completely free\n- Somewhat free\n- Neither free, nor influenced\n- Somewhat Influenced\n- Completely influenced\n- (Don't know)\n- (Refuse to answer)\n\n[1]",
    "refusal_ok": true,
-   "numbers": 0,
-   "numbers_supported": 0,
+   "numbers": 1,
+   "numbers_supported": 1,
    "unsupported": [],
-   "seconds": 2.1,
+   "seconds": 21.5,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1134,21 +1130,21 @@
    "retrieved": [
     "georgia_questionnaire:question:16",
     "georgia_questionnaire:question:6",
-    "georgia_questionnaire:question:13",
-    "georgia_questionnaire:question:41",
     "georgia_report:page:26",
-    "georgia_report:page:27"
+    "georgia_questionnaire:question:41",
+    "georgia_report:page:27",
+    "georgia_report:page:25"
    ],
    "cited_units": [
     "georgia_questionnaire:question:16"
    ],
    "not_found": false,
-   "answer": "The Georgia questionnaire’s “Which of the following, if any, have you used in the last week for any purpose?” list includes:\n\n- Facebook [1]  \n- Instagram [1]  \n- TikTok [1]  \n- YouTube [1]  \n- X (Twitter) [1]  \n- Odnoklassniki [1]  \n- Telegram [1]  \n- Viber [1]  \n- WhatsApp [1]  \n- Signal [1]  \n- Vkontakte [1]  \n- LinkedIn [1]  \n- None (skip) [1]  \n- Don’t know (skip) [1]  \n- Refuse to answer (skip) [1]",
+   "answer": "The Georgia Media Consumption Survey 2024 questionnaire (Q16) listed the following platforms as answer options for \"Which of the following, if any, have you used in the last week for any purpose?\":\n\n- Facebook\n- Instagram\n- TikTok\n- YouTube\n- X (Twitter)\n- Odnoklassniki\n- Telegram\n- Viber\n- WhatsApp\n- Signal\n- Vkontakte\n- Linkdin [1]\n\n(Plus the non-platform options: None, Don't know, Refuse to answer.)",
    "refusal_ok": true,
-   "numbers": 0,
-   "numbers_supported": 0,
+   "numbers": 1,
+   "numbers_supported": 1,
    "unsupported": [],
-   "seconds": 2.3,
+   "seconds": 21.4,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1179,12 +1175,12 @@
     "georgia_questionnaire:question:5"
    ],
    "not_found": false,
-   "answer": "Respondents could select up to 3 answers for the “top issues affecting Georgian news media” question【1】.",
+   "answer": "Respondents could give up to 3 answers to the question about the top issues affecting Georgian news media [1].",
    "refusal_ok": true,
    "numbers": 1,
    "numbers_supported": 1,
    "unsupported": [],
-   "seconds": 1.5,
+   "seconds": 4.5,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1219,17 +1215,12 @@
     "dnr2026:slide:16"
    ],
    "not_found": false,
-   "answer": "- In Georgia, 51 % of people say social media and messaging apps are their main source of news [3].  \n- Globally, social media and video networks are the main source for 30 % of respondents in 2026 [1].  \n- The Reuters Digital News Report 2026 also shows social‑media use for news at 36 % in 2026 [4].  \n\n**Comparison**  \n- Georgia’s reliance on social media (51 %) is markedly higher than the global average (30‑36 %).  \n- This suggests social media plays a more central role in Georgian news consumption than in the worldwide sample.",
+   "answer": "**Georgia's social media news use is substantially higher than the global average in the Digital News Report 2026.**\n\n| Measure | Georgia 2024 | DNR 2026 (global) |\n|---|---|---|\n| Social media / messaging apps as **main** source of news | 51% (approximate) [3] | 30% [1] |\n| TV as main source | 44% (approximate) [3] | 59% (any use, last week) [4] |\n\nKey points:\n\n- In Georgia, 51% of people name social media and messaging apps as their main source of news, compared with 30% globally in the DNR 2026 [3][1].\n- The Georgia figure is approximate, read from a pie chart by an AI model [3].\n- The DNR 2026 global figure of 30% for social media & video networks as main source has grown from 12% in 2016 [1].\n- In Georgia, the gap is strongly age-driven: 82% of 18–34-year-olds cite social media or messaging apps as their main source, versus only 20% of those over 55 [3].\n- The DNR 2026 does not break down the main-source figure by age, so a direct age-level comparison is not possible from these sources.\n\n**Caveat:** The Georgia survey combines \"social media and messaging apps\" into one category, while the DNR 2026 tracks \"social media\" and \"video networks\" separately in its main-source question [3][1]. This makes the comparison directional rather than exact.",
    "refusal_ok": true,
-   "numbers": 8,
-   "numbers_supported": 7,
-   "unsupported": [
-    {
-     "number": "36",
-     "sentence": "- The Reuters Digital News Report 2026 also shows social‑media use for news at 36 % in 2026  ."
-    }
-   ],
-   "seconds": 2.1,
+   "numbers": 21,
+   "numbers_supported": 21,
+   "unsupported": [],
+   "seconds": 25.1,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1259,16 +1250,17 @@
     "georgia_questionnaire:question:51"
    ],
    "cited_units": [
+    "georgia_questionnaire:question:21",
     "georgia_report:page:28",
     "georgia_questionnaire:question:20"
    ],
    "not_found": false,
-   "answer": "The survey asked: “On which platforms do you follow personalities / influencers / bloggers, who posts on different topics?” [3]  \n\n- 15 % of respondents who follow online personalities said they do so on Facebook [2]",
+   "answer": "According to the Georgia Media Consumption Survey 2024 (questionnaire), the question asking which personalities, influencers, or bloggers respondents follow was worded as follows: \"Which personalities / influencers / bloggers do you follow? Please tell me up to three:\" [1]. (Another related questionnaire item, Q20, asked: \"On which platforms do you follow personalities / influencers / bloggers, who posts on different topics?\" [3]).\n\nAccording to the Georgia Media Consumption Survey 2024 (report), the results for Facebook showed that:\n* Of those that report following online personalities, 15% report doing so on Facebook [2].\n* In the approximate chart data from the report, Facebook is listed at 15% (among those who interact with posts on social media, N=1618) [2].",
    "refusal_ok": true,
-   "numbers": 1,
-   "numbers_supported": 1,
+   "numbers": 5,
+   "numbers_supported": 5,
    "unsupported": [],
-   "seconds": 2.7,
+   "seconds": 1.7,
    "route_ok": true,
    "retrieval_ok": true,
    "missing_facts": [],
@@ -1295,12 +1287,12 @@
    ],
    "cited_units": [],
    "not_found": true,
-   "answer": "I could not find this in the files. The sources cover paying for online news across a \"pay basket\" of 20 markets (Norway, Sweden, Australia, Finland, Ireland, Denmark, Switzerland, Austria, USA, Netherlands, Belgium, Canada, France, Poland, Germany, UK, Spain, Japan, Portugal, Italy) [1], but India is not included in that dataset.",
+   "answer": "I could not find this in the files. The files do not cover the share of people in India who pay for online news, though they do cover online news payment percentages for a pay basket of 20 other markets and mention that print is the main source of news for 13% of people in India [1][6].",
    "refusal_ok": true,
    "numbers": 0,
    "numbers_supported": 0,
    "unsupported": [],
-   "seconds": 21.8,
+   "seconds": 2.5,
    "answer_ok": true
   },
   {
@@ -1322,7 +1314,7 @@
    "numbers": 0,
    "numbers_supported": 0,
    "unsupported": [],
-   "seconds": 0.8,
+   "seconds": 0.3,
    "answer_ok": true
   },
   {
@@ -1344,12 +1336,12 @@
    ],
    "cited_units": [],
    "not_found": true,
-   "answer": "I could not find this in the files. The files cover statistics and trends regarding TikTok usage for news and general purposes from the Digital News Report 2026, but do not contain information from 2027.",
+   "answer": "I could not find this in the files. The provided files cover findings from the Digital News Report 2026 regarding TikTok usage for news and general purposes across various countries and demographics.",
    "refusal_ok": true,
    "numbers": 0,
    "numbers_supported": 0,
    "unsupported": [],
-   "seconds": 2.1,
+   "seconds": 9.8,
    "answer_ok": true
   },
   {
@@ -1371,12 +1363,12 @@
    ],
    "cited_units": [],
    "not_found": true,
-   "answer": "I could not find this in the files. The sources do not contain information about the 2026 FIFA World Cup final audience, but they do cover weekly reach and consumption metrics for various news brands and platforms across different countries.",
+   "answer": "I could not find this in the files. The provided files cover weekly reach of news brands and news consumption habits across traditional and online platforms from the Digital News Report 2026, but not viewership figures for the 2026 FIFA World Cup final.",
    "refusal_ok": true,
    "numbers": 0,
    "numbers_supported": 0,
    "unsupported": [],
-   "seconds": 2.5,
+   "seconds": 2.3,
    "answer_ok": true
   },
   {
@@ -1396,12 +1388,12 @@
    ],
    "cited_units": [],
    "not_found": true,
-   "answer": "I could not find this in the files. The files cover public perceptions of news media, media literacy regarding true and false statements about the European Union, and disinformation in Georgia based on the Georgia Media Consumption Survey 2024.",
+   "answer": "I could not find this in the files. The files cover media consumption, public perceptions of news media, disinformation, and public awareness of true and false statements regarding the EU and Georgian current events in 2024.",
    "refusal_ok": true,
    "numbers": 0,
    "numbers_supported": 0,
    "unsupported": [],
-   "seconds": 3.4,
+   "seconds": 2.2,
    "answer_ok": true
   }
  ]

@@ -82,6 +82,7 @@ async def run_one(agent: Agent, q: dict) -> dict:
         "not_found": not_found,
         "answer": answer if not not_found else nf["text"],
         "refusal_ok": not_found == (not answerable),
+        "model": done.get("model", ""),
         "numbers": check.get("numbers", 0),
         "numbers_supported": check.get("supported", 0),
         "unsupported": check.get("unsupported", []),

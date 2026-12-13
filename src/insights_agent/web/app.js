@@ -125,7 +125,7 @@ function renderEvidence(bot) {
         ${!isCited && !bot._notFound && bot._cited ? '<span class="ev-unused">not cited</span>' : ""}</div>
       <div class="ev-pub">${esc(e.publisher)} · ${esc(e.year)}</div>
       <div class="ev-loc"><strong>${esc(e.label)}</strong>${e.section ? ` <span class="sec">· ${esc(e.section)}</span>` : ""}${provs}</div>
-      <div class="ev-excerpt">${esc(e.excerpt)}</div>
+      <div class="ev-excerpt">${markdown(e.excerpt)}</div>
       <div class="ev-actions">
         <button type="button" data-unit="${esc(e.unit_id)}">Show the full ${e.unit_id.includes(":slide:") ? "slide" : e.unit_id.includes(":page:") ? "page" : "question"}</button>
         <a href="${esc(e.open_url)}" target="_blank" rel="noopener">Open the original file ↗</a>
@@ -217,6 +217,10 @@ async function ask(question) {
   const extraEl = bot.querySelector(".extra");
   const routeEl = bot.querySelector(".route");
   let text = "";
+  // keep the newest part of the answer in view (above the sticky question box)
+  const follow = () => {
+    if (bot.getBoundingClientRect().bottom > window.innerHeight - 110) bot.scrollIntoView({ block: "end" });
+  };
   bot.scrollIntoView({ behavior: "smooth", block: "end" });
 
   try {
@@ -254,12 +258,14 @@ async function ask(question) {
           statusEl.hidden = true;
           text += ev.text;
           answerEl.innerHTML = markdown(text);
+          follow();
         } else if (ev.type === "not_found") {
           statusEl.hidden = true;
           bot._notFound = true;
           answerEl.innerHTML = `<div class="notfound"><strong>Not in the files</strong>${esc(ev.text)}</div>`;
           text = ev.text;
           if (bot._evidence) renderEvidence(bot);
+          follow();
         } else if (ev.type === "done") {
           statusEl.hidden = true;
           bot._cited = ev.cited || [];
@@ -267,6 +273,7 @@ async function ask(question) {
           const t = ev.timing || {};
           extraEl.innerHTML += `<div class="meta">${esc(ev.model || "")} · ${t.total_s ?? "?"}s</div>`;
           if (bot._evidence) renderEvidence(bot);
+          follow();
         } else if (ev.type === "error") {
           throw new Error(ev.text);
         }
