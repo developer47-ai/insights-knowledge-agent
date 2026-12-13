@@ -13,6 +13,17 @@ def unit(text: str, charts=None) -> Unit:
 
 def test_numbers_are_normalised():
     assert numbers_in("−14% and 2,052 people, 37.0 and +3pp") == {"14", "2052", "37", "3"}
+    assert numbers_in("Digital News Report 2026, 97520 respondents") == {"2026", "97520"}  # whole runs
+
+
+def test_publication_names_count_as_known_and_uncited_statements_are_listed():
+    units = [unit("Kenya* 58%")]
+    check = check_answer(
+        "The Digital News Report 2026 finds 58% in Kenya use TikTok for news [1]. "
+        "This reflects a broader shift towards platforms in the global south.",
+        units, names=("Digital News Report 2026",))
+    assert check["unsupported"] == []
+    assert len(check["uncited_statements"]) == 1 and "broader shift" in check["uncited_statements"][0]
 
 
 def test_citation_after_full_stop_belongs_to_its_sentence():

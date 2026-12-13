@@ -47,7 +47,8 @@ no label; skip logos, photos and decorative icons.
 If the image holds no chart, graph, map or data table, output exactly: NO_CHART
 Output only this, no commentary."""
 
-_NUM = re.compile(r"(?<![\w.])[-+−–]?\d{1,3}(?:,\d{3})*(?:\.\d+)?")
+# a whole number: "2,052", "2026", "37.5", "-14" (never part of a longer digit run)
+_NUM = re.compile(r"(?<![\w.])[-+−–]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d)")
 
 
 def numbers_in(text: str) -> set[str]:

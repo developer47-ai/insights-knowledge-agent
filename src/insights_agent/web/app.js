@@ -189,13 +189,21 @@ function addBot() {
 }
 
 function checkHtml(check) {
-  if (!check || !check.numbers) return "";
+  if (!check) return "";
   const bad = check.unsupported || [];
-  if (!bad.length) {
-    return `<div class="check ok">✓ All ${check.numbers} figure${check.numbers === 1 ? "" : "s"} in this answer appear in the cited sources.</div>`;
+  const loose = check.uncited_statements || [];
+  let html = "";
+  if (check.numbers && !bad.length) {
+    html += `<div class="check ok">✓ All ${check.numbers} figure${check.numbers === 1 ? "" : "s"} in this answer appear in the cited sources.</div>`;
+  } else if (bad.length) {
+    const list = bad.map((b) => `<li><strong>${esc(b.number)}</strong> — “${esc(b.sentence)}”</li>`).join("");
+    html += `<div class="check warn"><details><summary>⚠ ${bad.length} of ${check.numbers} figures could not be found in the cited sources (they may be calculated or wrong). Check before using.</summary><ul>${list}</ul></details></div>`;
   }
-  const list = bad.map((b) => `<li><strong>${esc(b.number)}</strong> — “${esc(b.sentence)}”</li>`).join("");
-  return `<div class="check warn"><details><summary>⚠ ${bad.length} of ${check.numbers} figures could not be found in the cited sources (they may be calculated or wrong). Check before using.</summary><ul>${list}</ul></details></div>`;
+  if (loose.length) {
+    const list = loose.map((s) => `<li>“${esc(s)}”</li>`).join("");
+    html += `<div class="check warn"><details><summary>⚠ ${loose.length} statement${loose.length === 1 ? " has" : "s have"} no citation, so ${loose.length === 1 ? "it" : "they"} may not come from the files.</summary><ul>${list}</ul></details></div>`;
+  }
+  return html;
 }
 
 async function ask(question) {

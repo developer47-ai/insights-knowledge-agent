@@ -51,7 +51,7 @@ Answer ONLY from the numbered sources in the user message. Rules:
 - Different figures for the same measure usually come from different countries, groups or samples (e.g. one slide global, another for the USA). Say which country or group each figure is for, using the source's title and text; if the question names no country, lead with the global or overall figure.
 - Name the publication a finding comes from, using the name in that source's header line (each source header starts with the publication's name). Never attribute a finding to a different publication.
 - Sources marked "approximate" were read from a chart image by an AI model: say the figure is approximate.
-- Never use outside knowledge, even if you know the answer. Do not guess or extrapolate.
+- Never use outside knowledge, even if you know the answer. Do not guess or extrapolate, and do not add general commentary or context ("this reflects a broader shift...") that the sources don't state.
 - If the sources do not contain the answer, reply with exactly "NOT_FOUND:" followed by one sentence saying what the files do cover that is closest. Do not answer from memory.
 - If the sources answer only part of the question, answer that part and say plainly which part the files do not cover.
 - Be concise: a direct answer first, then up to 5 short bullets or a small table if it helps. No preamble."""
@@ -137,22 +137,30 @@ def cited_numbers(answer: str) -> set[int]:
     return out
 
 
-def check_answer(answer: str, units: list[Unit]) -> dict:
+def check_answer(answer: str, units: list[Unit], names: tuple[str, ...] = ()) -> dict:
     """Look up every number in the answer in the sources it cites.
 
     A sentence's numbers are checked against the sources cited in that sentence (or,
-    if it has no citation, against all sources given to the model).
+    if it has no citation, against all sources given to the model). Numbers in the
+    publications' names ("... Report 2026") count as known. Statements without any
+    citation are counted too, since their content can't be traced to a source.
     """
     texts = {i + 1: u.full_text() + " " + u.title for i, u in enumerate(units)}
-    nums_by_src = {i: numbers_in(t) for i, t in texts.items()}
+    known = numbers_in(" ".join(names))
+    nums_by_src = {i: numbers_in(t) | known for i, t in texts.items()}
     all_nums = set().union(*nums_by_src.values()) if nums_by_src else set()
     # "... each week. [1]" -> "... each week [1]." so a citation stays with its sentence
     norm = re.sub(r"([.!?])\s*((?:\[\d+(?:\s*[,;]\s*\d+)*\]\s*)+)", lambda m: f" {m.group(2).strip()}{m.group(1)} ", answer)
     sentences = re.split(r"(?<=[.!?])\s+|\n+", norm)
     total, supported, unsupported, uncited = 0, 0, [], 0
+    uncited_statements = []
     for s in sentences:
         cites = {int(x) for m in _CITE.finditer(s) for x in re.split(r"[,;]\s*", m.group(1))}
         plain = _CITE.sub(" ", s)
+        words = re.findall(r"[A-Za-z]{2,}", plain)
+        # a statement: a real sentence (not a heading, label or lead-in ending in ":")
+        if not cites and len(words) >= 6 and not plain.strip().endswith(":"):
+            uncited_statements.append(" ".join(plain.split())[:200])
         nums = numbers_in(plain)
         if not nums:
             continue
@@ -171,6 +179,7 @@ def check_answer(answer: str, units: list[Unit]) -> dict:
         "supported": supported,
         "unsupported": unsupported,
         "uncited_sentences_with_numbers": uncited,
+        "uncited_statements": uncited_statements,
         "invalid_citations": bad_refs,
     }
 
@@ -331,7 +340,8 @@ class Agent:
                    "top_score": res.top_score, "model": self.llm.label}
             return
         full = normalize_citations(full)
-        check = check_answer(full, units)
+        names = tuple(f"{c['title']} {c['short_name']}" for c in self.index.catalog)
+        check = check_answer(full, units, names)
         yield {
             "type": "done",
             "answerable": True,
