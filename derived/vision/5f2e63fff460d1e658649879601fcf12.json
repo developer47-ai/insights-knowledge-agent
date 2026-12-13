@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 74.2,
+ "output": "### Chart: To what extent do the following factors help to decide which TV news broadcast you will watch? (%)\nType: stacked bar\nUnit: %\n| Quality of reporting | 18 | 51 | 21 | 5 | 1 | 4 |\n| Most up to date, breaking news | 18 | 56 | 19 | 5 | 12 |\n| Favorite presenters and programs | 9 | 36 | 30 | 16 | 4 | 4 | 1 |\n| Family / household preference | 9 | 42 | 23 | 16 | 5 | 4 |\n| Entertainment content programs that comes before or after news programmes | 8 | 41 | 28 | 16 | 3 | 4 |\n| Other | 1 | 79 | 15 | 5 |\nNotes: Georgia Media Consumption Survey 2024"
+}

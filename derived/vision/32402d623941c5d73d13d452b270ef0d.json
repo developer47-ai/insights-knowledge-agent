@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 130.5,
+ "output": "### Chart: How often do you watch news coverage on the following (regional) TV channels? (%)\nType: stacked bar\nUnit: %\n| Region | Viewers - I have watched this channel before | Never – I have the channel, but I do not watch it | Never – I do not have this channel | Don't know | Refuse to answer |\n|---|---|---|---|---|---|\n| Imereti | TV Rioni | 10 | 45 | 44 | 1 |\n| Imereti | TV Argo | 9 | 41 | 47 | 2 |\n| Imereti | TV Imervizia | 5 | 42 | 51 | 2 |\n| Imereti | Mega TV | 2 | 43 | 54 | 1 |\n| Ajara | TV25 | 22 | 74 | 4 |\n| Ajara | TV Batumi | 7 | 76 | 17 |\n| Ajara | TV Odishi | 3 | 60 | 38 |\n| Guria | TV Ninth Wave | 60 | 40 |\n| Guria | TV Guria | 15 | 43 | 41 | 1 |\n| Kakheti | TV Tanamgzavri | 4 | 55 | 40 |\n| Kakheti | TV Gurjaani | 16 | 47 | 36 | 1 |\n| Shida Kartli | TV Monitoringi | 6 | 67 | 27 |\n| Shida Kartli | TV Trialeti | 15 | 66 | 19 |\n| Kvemo Kartli | TV-Radio Bolneli | 3 | 28 | 58 | 11 |\n| Kvemo Kartli | TV Marneuli | 12 | 28 | 53 | 8 |\n| Kvemo Kartli | TV Parvana | 18 | 20 | 62 |\n| Samtskhe-Javakheti | Channel 9 | 17 | 21 | 62 | 1 |\n| Samtskhe-Javakheti | ATV 12 | 15 | 23 | 62 | 1 |\n| Samtskhe-Javakheti | TV Borjomi | 10 | 22 | 66 | 2 |\n| Samtskhe-Javakheti | TOK TV | 8 | 26 | 64 | 1 |\nNotes: Georgia Media Consumption Survey 2024"
+}

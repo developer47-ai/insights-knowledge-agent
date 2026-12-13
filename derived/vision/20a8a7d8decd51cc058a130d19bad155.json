@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 73.6,
+ "output": "### Chart: Where publishers plan to put more and less effort in 2026\nType: bar\nUnit: pp (percentage points)\n| Category | Value | Notes |\n| --- | --- | --- |\n| Top priorities | YouTube +74 | +22pp vs 2025 |\n|  | AI platforms +61 | +5pp |\n|  | TikTok +56 | +8pp |\n| Alternative traffic sources | Instagram +41 |  |\n|  | LinkedIn +40 |  |\n|  | WhatsApp +26 |  |\n|  | Google Discover +19 |  |\n| New this year | Substack, Beehiiv +8 |  |\n| Not a priority | Apple News −5 |  |\n|  | BlueSky −11 | Was +38 last year |\n| Publishers are putting less effort into these platforms | Facebook −23 |  |\n|  | Google Search (old style) −25 |  |\n|  | X (formerly Twitter) −52 |  |\nNotes: Base = 268."
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 124.6,
+ "output": "### Chart: How do you usually watch TV channels? (%) (Multiple answers permitted)\nType: bar\nUnit: %\n| Using MAGTI TV or Silknet TV | Using a phone | Using TV antenna connection | Using a cable TV | Using Satellite TV connection | Streaming on computer/tablet |\n|---|---|---|---|---|---|\n| 27 | 23 | 19 | 18 | 6 | 4 |\n| 18-34 | 35-54 | 55+ | 18-34 | 35-54 | 55+ | 18-34 | 35-54 | 55+ | 18-34 | 35-54 | 55+ | 18-34 | 35-54 | 55+ | 18-34 | 35-54 | 55+ |\n| 26 | 30 | 26 | 28 | 28 | 12 | 9 | 20 | 29 | 11 | 20 | 26 | 4 | 4 | 9 | 6 | 3 | 6 | 4 | 3 | 1 | 2 |\n| Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural | Capital | Urban | Rural |\n| 31 | 40 | 17 | 33 | 19 | 18 | 6 | 15 | 32 | 26 | 16 | 10 | 3 | 6 | 8 | 1 | 2 | 1 | 1 | 2 | 1 | 2 | 1 |\nNotes: 3 CRRC-Georgia, “NDI: Public attitudes in Georgia, October 2023”. 4 Note: Other response options include 'Other' (1%) and 'Don't know / Refused to answer' (1%)."
+}

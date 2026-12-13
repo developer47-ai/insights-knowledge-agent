@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 123.1,
+ "output": "### Chart: TikTok used for news more in global south\nType: map\nUnit: %\n| Country | Value |\n| --- | --- |\n| ROMANIA | 26% |\n| THAILAND | 55% |\n| KENYA* | 58% |\n| PHILIPPINES | 33% |\n| MEXICO | 27% |\n| MOROCCO | 46% |\n| COLOMBIA | 32% |\n| NIGERIA* | 45% |\n| PERU | 45% |\n| CHILE | 26% |\n| SOUTH AFRICA* | 45% |\n| MALAYSIA | 43% |\n| INDONESIA | 43% |\n| 37% use TikTok for any purpose |  |\n| 20% for news |  |\n| 10% USA, 7% UK for news |  |\nTrend: NO\nNotes: Darker colours represent higher levels of audience usage of TikTok for news. Grey indicates country not covered or TikTok not operating"
+}

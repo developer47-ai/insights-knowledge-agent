@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 77.7,
+ "output": "### Chart: Social media has become less social\nType: line\nUnit: %\n| Year | To follow celebrities | To fill spare time | To meet new people | To keep up with friends | To share my opinion |\n|---|---|---|---|---|---|\n| 2014 | +20 | +0 | -20 | -40 | -40 |\n| 2019 | +20 | +0 | -20 | -40 | -40 |\n| 2024 | +20 | +0 | -20 | -40 | -40 |\nTrend: The chart shows the change in share of people reporting each reason for using social media from 2014 to 2024. The line for \"To follow celebrities\" and \"To fill spare time\" both trend upward, while the lines for \"To meet new people,\" \"To keep up with friends,\" and \"To share my opinion\" trend downward. The y-axis ranges from -40 to +20.\nNotes: Source: GMI; FT graphic: John Burn-Murdoch / @burnmurdoch ©FT"
+}

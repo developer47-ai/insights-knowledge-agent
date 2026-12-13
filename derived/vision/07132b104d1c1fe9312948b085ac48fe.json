@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 87.7,
+ "output": "### Chart: Which of the following, if any, have you used in the last week for any purpose? By sex, age, and settlement type (%)\nType: bar\nUnit: %\n| Male | Female | 18-34 | 35-54 | 55+ | Capital | Urban | Rural |\n|---|---|---|---|---|---|---|---|\n| Facebook | 87 | 89 | 90 | 93 | 80 | 85 | 91 | 89 |\n| YouTube | 63 | 50 | 69 | 52 | 42 | 61 | 55 | 52 |\n| Instagram | 37 | 35 | 59 | 26 | 16 | 42 | 37 | 32 |\n| TikTok | 36 | 29 | 49 | 25 | 20 | 34 | 31 | 30 |\n| WhatsApp | 30 | 27 | 38 | 29 | 18 | 33 | 33 | 24 |\n| Viber | 24 | 24 | 33 | 27 | 15 | 33 | 28 | 21 |\nNotes: Note: Among those who use the internet, N=1768"
+}

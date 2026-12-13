@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 107.3,
+ "output": "### Chart: How do you interact with posts on social media? (%)\nType: stacked bar\nUnit: %\n| Category | Active participator | Reactive participator | Passive consumer | I don't use social media | Don't know | Refuse to answer |\n| --- | --- | --- | --- | --- | --- | --- |\n| National | 6 | 35 | 55 | 22 |  |  |\n| Male | 6 | 31 | 61 | 11 |  |  |\n| Female | 7 | 38 | 51 | 2 | 2 |  |\n| 18-34 | 7 | 37 | 52 | 2 |  |  |\n| 35-54 | 6 | 37 | 55 | 1 |  |  |\n| 55+ | 6 | 28 | 60 | 5 | 1 |  |\n| Capital | 9 | 36 | 54 | 1 |  |  |\n| Urban | 5 | 33 | 57 | 2 | 3 |  |\n| Rural | 5 | 35 | 55 | 2 | 2 |  |\n| Armenian | 6 | 36 | 53 | 4 | 2 |  |\n| Azerbaijani | 2 | 35 | 33 | 7 | 21 | 2 |\n| Georgian | 7 | 35 | 57 | 1 |  |  |\n| Secondary or lower | 4 | 35 | 56 | 2 | 3 |  |\n| Vocational | 6 | 34 | 59 | 1 |  |  |\n| Complete or incomplete tertiary | 10 | 36 | 53 | 1 |  |  |\n\nNotes: Note: Among those who use any of above listed social media platforms, N=1674"
+}

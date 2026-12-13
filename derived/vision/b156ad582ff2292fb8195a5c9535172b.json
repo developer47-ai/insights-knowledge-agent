@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 128.9,
+ "output": "### Chart: Georgia Media Consumption Survey 2024\nType: bar\nUnit: %\n| Imedi TV | Georgian Government | Scammers | Opposition parties | Journalists / Media | Russian Government / Pro-Russian groups | Civil society organizations | Ordinary people | US Government | European Union officials | Other |\n|---|---|---|---|---|---|---|---|---|---|---|\n| Imedi TV | 25 | 19 | 16 | 4 | 6 | 6 | 3 | 1 | 3 | 1 |\n| Rustavi 2 | 26 | 18 | 14 | 6 | 6 | 6 | 2 | 1 | 3 | 1 |\n| Mtavari Arkhi | 30 | 18 | 11 | 5 | 6 | 5 | 2 | 1 | 3 | 1 |\n| Georgian Public Broadcaster -… | 27 | 17 | 16 | 6 | 6 | 5 | 3 | 1 | 4 | 1 |\n| TV Pirveli | 31 | 19 | 12 | 8 | 6 | 5 | 2 | 1 | 4 | 1 |\n| Formula TV | 30 | 20 | 12 | 6 | 4 | 2 | 1 | 4 | 1 |\n\nNotes: Source: Georgia Media Consumption Survey 2024. Footnote 11: UNM (United National Movement) one of Georgia’s opposition parties. In power from 2003-2012."
+}

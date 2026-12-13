@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 55.1,
+ "output": "### Chart: How some AI companies are selling the benefits of synthetic research\nType: diagram\nUnit: %\n| Seed Data | Market Research | Proprietary Customer Data | Relevant Public Data | Models | Social Science |\n|---|---|---|---|---|---|\n|  |  |  |  | ML & AI | Behavioural science models |\n|  |  |  |  |  | Leading academic research |\nTrend: NO\nNotes: Electric Twin; Accurate predictions of the real world; Source: 39, 40, 41"
+}

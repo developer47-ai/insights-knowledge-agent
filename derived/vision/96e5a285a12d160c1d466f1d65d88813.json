@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 49.0,
+ "output": "### Chart: Publishers expect a loss of traffic from search of …\nType: bar\nUnit: %\n| Category | AI Overview | Introducing ChatGPT search |\n| --- | --- | --- |\n| Average score | -43% |  |\n\nNotes: Base = 268. Note: Responses were collected via a slider ranging from +100% to –100%."
+}

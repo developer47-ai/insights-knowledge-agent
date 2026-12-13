@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 107.4,
+ "output": "### Chart: Survey Country Mix (%)\nType: bar\nUnit: %\n| UK | 16% |\n| Germany | 11% |\n| France | 6% |\n| Italy | 5% |\n| Netherlands | 5% |\n| United States | 4% |\n| Spain | 4% |\n| Australia | 3% |\n| Austria | 3% |\n| Switzerland | 3% |\n| Denmark | 3% |\n| Norway | 3% |\n| South Africa | 2% |\n| Ireland | 2% |\n| India | 2% |\n| Belgium | 2% |\n| Finland | 2% |\n| Sweden | 2% |\n| Brazil | 1% |\n| 33 other countries and territories | 18% |\nNotes: Base = 280. Digital Leaders surveyed, 18 Nov–20 Dec 2025.\n\n### Chart: Survey Job Titles (No.)\nType: bar\nUnit: count\n| Editor-in-Chief/Executive Editor | 64 |\n| CEO/MD/Publisher | 64 |\n| Deputy or other Senior Editor | 34 |\n| Digital Director/Chief Digital Officer | 28 |\n| Head of Innovation/AI | 23 |\n| Managing Editor | 19 |\n| Director of Product/CDO | 18 |\n| Strategy/Development/Policy | 17 |\n| Other | 13 |\n| Chairman/Founder/Co-founder | 9 |\n| Head of Audience Engagement | 8 |\n| Head of Marketing/Commercial | 5 |\n| Head of Multimedia/Visuals/Audio | 4 |\n| Director General | 2 |\nNotes: Base = 280. Digital Leaders surveyed, 18 Nov–20 Dec 2025."
+}

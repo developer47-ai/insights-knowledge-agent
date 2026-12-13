@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 51.2,
+ "output": "### Chart: Publisher expectations around revenue they can expect from AI platforms\nType: bar\nUnit: %\n| Main source of income | Significant source of income | Minor source of income | We won't be getting any income | Don't know |\n|---|---|---|---|---|\n| 0% | 20% | 49% | 20% | 11% |\nTrend: NO\nNotes: Base = 272"
+}

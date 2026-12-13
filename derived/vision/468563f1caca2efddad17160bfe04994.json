@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 105.1,
+ "output": "### Chart: Number of referrals (in millions) from ChatGPT and Perplexity to publisher websites\nType: line\nUnit: million\n| Date | ChatGPT | Perplexity |\n|---|---|---|\n| Jul 2023 | 500K | 500K |\n| Oct 2023 | 500K | 500K |\n| Jan 2024 | 500K | 500K |\n| Apr 2024 | 500K | 500K |\n| Jul 2024 | 500K | 500K |\n| Oct 2024 | 500K | 500K |\n| Jan 2025 | 500K | 500K |\n| Apr 2025 | 500K | 500K |\n| Jul 2025 | 500K | 500K |\n| Oct 2025 | 500K | 500K |\nTrend: The ChatGPT line rises sharply from Jul 2023 to Jul 2025, reaching approximately 5M, then slightly dips before rising again. The Perplexity line remains flat at 500K throughout the period.\nNotes: Source: Data analytics company Chartbeat using aggregated data from 2,576 sites worldwide incl. 797 US sites, and 1,031 sites across Europe."
+}

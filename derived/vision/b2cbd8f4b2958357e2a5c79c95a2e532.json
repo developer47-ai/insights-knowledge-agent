@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 92.5,
+ "output": "### Chart: In what language was the content that you watched on YouTube, mostly? (%) (Multiple answers permitted)\nType: bar\nUnit: %\n| National | English | Russian | Georgian | Other |\n| --- | --- | --- | --- | --- |\n| Male | 20 | 27 | 20 | 20 |\n| Female | 20 | 28 | 20 | 20 |\n| 18-34 | 28 | 27 | 28 | 27 |\n| 35-54 | 27 | 28 | 27 | 28 |\n| 55+ | 28 | 25 | 28 | 25 |\n| Capital | 34 | 36 | 34 | 36 |\n| Urban | 25 | 28 | 25 | 28 |\n| Rural | 28 | 25 | 28 | 25 |\n| Armenian | 41 | 28 | 41 | 28 |\n| Azerbaijani | 29 | 25 | 29 | 25 |\n| Georgian | 23 | 29 | 23 | 29 |\n| Secondary or lower | 15 | 16 | 15 | 16 |\n| Vocational | 14 | 12 | 14 | 12 |\n| Complete or incomplete tertiary | 30 | 28 | 30 | 28 |\nNotes: Note: Among those who have watched any videos on YouTube in the last 30 days, N=1037"
+}

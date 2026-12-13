@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 81.2,
+ "output": "### Chart: Use news websites to receive information about the current events in Georgia and the world at least once a month by municipalities (%)\nType: map\nUnit: %\n| Location | Radio Nor (Nor.ge) | Knews.ge | Borjomi TV | TV9 | Jnews | SKnews | Info Imereti | Qartli.ge |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Ninotsminda | 74% |  |  |  |  |  |  |  |\n| Telavi |  | 53% |  |  |  |  |  |  |\n| Akhalkalaki |  |  | 19% | 17% | 51% |  |  |  |\n| Akhaltsikhe |  |  |  |  |  | 49% |  |  |\n| Batumi |  |  |  |  |  |  | 23% |  |\n| Tskaltubo |  |  |  |  |  |  | 15% |  |\n| Kareli |  |  |  |  |  |  |  | 6% |\n| Gori |  |  |  |  |  |  |  | 9% |\n\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

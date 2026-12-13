@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 101.5,
+ "output": "### Chart: Trust in Television\nType: stacked bar\nUnit: %\n| Channel | Fully trust | Trust | Neither trust nor distrust | Distrust | Fully distrust | Don't know | Refuse to answer |\n|---|---|---|---|---|---|---|---|\n| Imedi TV | 4 | 22 | 57 | 13 | 3 | 1 |\n| Rustavi 2 | 1 | 18 | 66 | 10 | 211 |  |\n| Mtavari Arkhi | 4 | 17 | 57 | 14 | 6 | 11 |\n| Georgian Public Broadcaster 1st Channel | 3 | 18 | 63 | 10 | 3 | 2 |\n| TV Pirveli | 2 | 17 | 61 | 12 | 5 | 11 |\n| Formula TV | 2 | 12 | 67 | 10 | 5 | 4 |\n| POSTV | 2 | 16 | 62 | 13 | 4 | 3 |\n| Adjara Public Broadcaster | 1 | 18 | 61 | 13 | 4 | 2 |\n| TV Obiektivi | 1 | 11 | 68 | 11 | 5 | 4 |\n| Ertsulovneba | 11 | 38 | 38 | 7 | 4 | 2 |\n\nNotes: Georgia Media Consumption Survey 2024"
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 51.4,
+ "output": "### Chart: Which online streaming services do you subscribe to? (Multiple answers permitted) (%)\nType: bar\nUnit: %\n| Category | I use a free download site | Setanta Sports | Cavea Plus | Netflix | YouTube Premium | Silk Go | I don't subscribe to any entertainment services | Don't know / Refuse to answer |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Value | 4% | 2% | 2% | 2% | 2% | 0.1% | 83% | 5% |\nNotes: Georgia Media Consumption Survey 2024"
+}

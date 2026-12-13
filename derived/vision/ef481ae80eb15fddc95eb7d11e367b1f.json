@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 63.5,
+ "output": "### Chart: Which of these would you say was your MAIN source of news? (%)\nType: stacked bar\nUnit: %\n| Age group | Television | Social media and messaging apps | Word of mouth | News websites or apps | Radio | Printed newspapers or magazines |\n|---|---|---|---|---|---|---|\n| National | 44 | 51 | 2 | 2 |  |  |\n| 18-34 | 13 | 82 | 3 | 2 |  |  |\n| 35-54 | 39 | 54 | 3 | 5 |  |  |\n| 55+ | 77 | 20 | 21 |  |  |  |\n\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

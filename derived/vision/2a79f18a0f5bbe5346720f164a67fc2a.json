@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 65.0,
+ "output": "### Chart: Publisher perceptions on how content needs to be refocused in the era of AI\nType: bar\nUnit: %\n| Original investigations/on the ground reporting | +91 |  |\n| Contextual analysis (explanation, framing) | +82 |  |\n| Community building (live journalism/events) | +76 |  |\n| Human stories | +72 |  |\n| Fact-checking/verification | +63 |  |\n| Opinion/commentary | +55 |  |\n| Breaking news (live coverage) | +26 |  |\n| Q&A type articles | -10 |  |\n| Evergreen content | -32 |  |\n| General news | -38 |  |\n| Service journalism | -42 |  |\nNotes: Base = 264."
+}

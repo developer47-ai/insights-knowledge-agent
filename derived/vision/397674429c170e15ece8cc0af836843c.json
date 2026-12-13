@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 59.6,
+ "output": "### Chart: Just over a third are confident about the future of journalism\nType: bar\nUnit: %\n| Year | Confident | Neutral | Not confident |\n|---|---|---|---|\n| 2022 | 60% | 30% | 10% |\n| 2026 | 38% | 44% | 18% |\nTrend: NO\nNotes: Base 2022 = 246, 2026 = 280. -22pp say they are confident compared to 2022"
+}

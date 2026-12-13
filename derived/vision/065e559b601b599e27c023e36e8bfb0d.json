@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 56.3,
+ "output": "### Chart: Most trustworthy source\nType: pie\nUnit: %\n| Source | Percentage |\n| --- | --- |\n| Television | 37% |\n| Social media and messaging apps | 33% |\n| News websites or apps | 3% |\n| Radio and print media | 3% |\n| None | 21% |\n| Don’t know / Refuse to answer | 3% |\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

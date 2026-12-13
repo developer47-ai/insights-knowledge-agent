@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 51.4,
+ "output": "### Chart: Publisher perceptions about whether misinformation and expansion of AI-generated content strengthen or weaken news media\nType: bar\nUnit: %\n| Strengthen | 52% | Last year 41% |\n| No difference | 15% |  |\n| Weaken | 27% | Last year 41% |\n| Don't know | 6% |  |\nTrend: NO\nNotes: Base = 273."
+}

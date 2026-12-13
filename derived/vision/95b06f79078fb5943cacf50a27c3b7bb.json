@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 98.3,
+ "output": "### Chart: Trust in Social Media\nType: stacked bar\nUnit: %\n| Platform        | Fully trust | Neither trust nor distrust | Distrust | Use but not as information source |\n|-----------------|-------------|----------------------------|----------|-----------------------------------|\n| Facebook        | 2           | 11                         | 15       | 3                                 |\n| YouTube         | 1           | 20                         | 14       | 1                                 |\n| Instagram       | 2           | 12                         | 14       | 2                                 |\n| TikTok          | 1           | 11                         | 24       | 9                                 |\n| WhatsApp        | 6           | 13                         | 9        | 30                                |\n| Viber           | 7           | 15                         | 12       | 1                                 |\n| Telegram        | 8           | 15                         | 16       | 5                                 |\n| X (Twitter)     | 47          | 49                         | 4        | 4                                 |\n\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

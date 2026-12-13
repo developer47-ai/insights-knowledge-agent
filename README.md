@@ -181,6 +181,11 @@ Run (faster cold starts, but needs a card on file).
   text and data but not a picture of the slide. Rendering slides needs LibreOffice in the build.
 * **Vision readings of unlabelled line charts** give a trend description, not values. The
   printed labels (e.g. "−33% year-on-year") are captured from the page text.
+* **Vision readings can shift a row.** In the Georgia report's stacked bar on political
+  influence (p. 12), the vision model read 14 of 15 rows exactly but shifted the "Azerbaijani"
+  row one column, because that bar has an empty segment. Such data is labelled "AI-read
+  (approximate) – check the original" in the app. Next step: check that stacked-percentage rows
+  sum to ~100 and have a value per column, and re-ask the model when they don't.
 * **Freshness.** Files are re-validated (ETag / Zenodo checksum) on every build; a scheduled
   re-index and a "new file" hook for the growing pile would be next.
 * **More files.** Adding a file is one entry in `sources.yaml`; at a few hundred files I'd move

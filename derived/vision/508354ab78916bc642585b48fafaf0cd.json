@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 53.2,
+ "output": "### Chart: Expected impact of new browsers and agentic apps\nType: bar\nUnit: %\n| Very large impact | Large impact | Small impact | Very small/no impact | Don't know |\n|---|---|---|---|---|\n| 15% | 60% | 18% | 3% | 4% |\nNotes: Base = 265."
+}

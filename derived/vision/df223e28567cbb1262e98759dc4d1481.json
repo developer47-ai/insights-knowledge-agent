@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 55.1,
+ "output": "### Chart: Top planned publisher initiatives in response to the creator wave\nType: bar\nUnit: %\n| Getting our journalists to be a bit more like creators | 76% |\n| Partnering with creators for distribution | 50% |\n| Hiring creators to reach young audiences | 31% |\n| Creating a joint venture such a creator studio | 28% |\n| None of the above | 8% |\n| Don't know/other | 7% |\nNotes: Base = 263."
+}

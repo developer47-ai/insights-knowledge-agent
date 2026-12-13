@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 84.7,
+ "output": "### Chart: Most important expected commercial publisher revenue streams in 2026\nType: bar\nUnit: %\n| Subscription/membership (ongoing payments) | 76% | No change |\n| Display advertising/sponsorship | 68% | Was 81% in 2020 |\n| Native advertising (sponsored content) | 64% | +5pp (perhaps driven by growing importance of short form video) |\n| Events (physical & online) | 54% | +6pp (renewed interest in community) |\n| Funding from platforms (including AI platforms) | 37% | + 17pp in last two years (driven by new AI revenues) |\n| E-commerce | 28% |  |\n| Donations (one-off or recurring consumer donations) | 19% |  |\n| Support from philanthropic funds/foundations | 18% |  |\n| Related businesses (e.g. property, jobs, betting) | 16% |  |\n| Micropayment (including digital wallets) | 6% |  |\nNotes: Base = Respondents from commercial publishers (excluding publicly funded publicly broadcasters) = 259."
+}

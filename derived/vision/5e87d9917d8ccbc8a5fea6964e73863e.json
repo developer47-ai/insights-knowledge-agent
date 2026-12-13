@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 136.9,
+ "output": "### Chart: Georgia Media Consumption Survey 2024\nType: table\nUnit: count\n| Location | Sex | Ethnicity | Age Groups | Employment Status |\n| --- | --- | --- | --- | --- |\n| Akhalkalaki, Samtskhe-Javakheti | 5 Female<br>3 Male | Armenian | 20-60 years-of-age | 5 employed<br>3 unemployed |\n| Batumi, Adjara | 4 Female<br>4 Male | Georgian | 23-65 years-of-age | 7 employed<br>1 unemployed |\n| Gori, Shida Kartli | 5 Female<br>3 Male | Georgian | 25-65 years-of-age | 4 Unemployed<br>4 Employed |\n| Kutaisi, Imereti | 4 Female<br>4 Male | Georgian | 19-66 years-of-age | 4 Employed<br>3 Unemployed<br>1 Refuse to Answer |\n| Marneuli, Kvemo Kartli | 4 Female<br>4 Male | Azerbaijani | 22-61 years-of-age | 1 Refuse to Answer<br>6 Employed<br>2 Unemployed |\n| Tbilisi (1) | 4 Female<br>3 Male | Georgian | 22-58 years-of-age | 6 Employed<br>1 Unemployed |\n| Tbilisi (2) | 4 Female<br>5 Male | Georgian | 22-57 years-of-age | 6 Employed<br>3 Unemployed |\n| Telavi, Kakheti | 5 Female<br>3 Male | Georgian | 21-63 years-of-age | 5 Employed<br>3 Unemployed |\n| Zugdidi, Samegrelo | 4 Female<br>4 Male | Georgian | 19-65 years-of-age | 4 Employed<br>4 Unemployed |\nNotes: Georgia Media Consumption Survey 2024"
+}

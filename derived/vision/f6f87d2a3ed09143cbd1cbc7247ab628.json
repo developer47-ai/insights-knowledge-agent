@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 63.6,
+ "output": "### Chart: Main barriers to innovation within news media companies\nType: bar\nUnit: %\n| Lack of resources to deliver innovation | 62% |\n| Lack of alignment between different groups (e.g. competing silos) | 48% |\n| Lack of skills in defining the right solutions | 33% |\n| Lack of skills to deliver those solutions (e.g hiring, keeping tech/data talent) | 33% |\n| Lack of clear strategy from the top | 25% |\n| Lack of automony for teams charged with doing the work | 21% |\n| None of these | 6% |\n| Don't know | 1% |\nTrend: NO\nNotes: Base = 261."
+}

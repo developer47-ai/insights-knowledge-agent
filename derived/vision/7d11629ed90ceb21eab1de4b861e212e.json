@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 63.6,
+ "output": "### Chart: Best adjectives to describe the impact of current newsroom AI initiatives\nType: bar\nUnit: %\n| Transformational | Promising | Limited | Disappointing |\n| --- | --- | --- | --- |\n| 13% | 44% | 42% | 2% |\nNotes: Base = 265.\n\n### Chart: The number of jobs saved (or added) as a result of AI initiatives\nType: bar\nUnit: %\n| Cut a significant number of jobs | Cut a small number | No jobs cut | We've actually added jobs | Don't know |\n| --- | --- | --- | --- | --- |\n| 1% | 16% | 67% | 9% | 7% |\nNotes: Base = 263."
+}

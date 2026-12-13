@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 125.4,
+ "output": "### Chart: Online Media Distribution by Average Trust and Average Use\nType: scatter\nUnit: index\n| Media Site           | Average Trust | Average Use |\n|----------------------|---------------|-------------|\n| Ifact.ge             | 3.15          | 0.19        |\n| Bpn.ge               | 3.15          | 0.19        |\n| Radio Tavisupleba    | 3.35          | 0.59        |\n| Mtis Ambebi          | 3.35          | 1.39        |\n| Sakartvelos ambebi   | 3.25          | 0.59        |\n| Imedinews.ge         | 3.25          | 0.79        |\n| Interpressnews.ge    | 3.05          | 0.59        |\n| Paltranews.ge        | 3.05          | 0.79        |\n| Fortuna.ge           | 3.05          | 0.39        |\n| Tabula               | 3.05          | 0.39        |\n| Netgazeti.ge         | 3.05          | 0.39        |\n| On.ge                | 3.05          | 0.39        |\n| Publika              | 3.05          | 0.19        |\n| Primetime.ge         | 3.05          | 0.79        |\n| Ambebi.ge            | 3.05          | 1.39        |\nTrend: NO\nNotes: Georgia Media Consumption Survey 2024"
+}

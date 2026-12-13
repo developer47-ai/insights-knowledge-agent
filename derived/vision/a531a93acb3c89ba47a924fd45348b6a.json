@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 72.8,
+ "output": "### Chart: On a normal day, which programming are you most likely to watch on TV / Which topics are you most likely to engage with online, on websites, social media, or apps? (%)\nType: pie\nUnit: %\n| Category | TV | Online |\n| --- | --- | --- |\n| Current affairs and news | 52% | 41% |\n| Films or TV drama shows | 37% | 22% |\n| Sports | 31% | 23% |\n| Entertainment and Celebrity News | 21% | 22% |\n| Politics | 18% | 11% |\n| Health and Lifestyle | 11% | 12% |\n| Science / Educational programs | 11% | 14% |\n| Music and Concerts | 10% | 11% |\n| Other | 6% | 5% |\n| I do not watch television at all | 11% | 22% |\nNotes: Note: Respondents could provide up to 3 answers. On both questions 1% reported that they don’t know."
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 50.2,
+ "output": "### Chart: MAIN SOURCE OF NEWS\nType: pie\nUnit: %\n| Source of News | Percentage |\n| --- | --- |\n| Social media and messaging apps | 51% |\n| Television | 44% |\n| News websites or apps | 2% |\n| Word of mouth | 2% |\n| Radio and print media | 0.4% |\nNotes: Georgia Media Consumption Survey 2024"
+}

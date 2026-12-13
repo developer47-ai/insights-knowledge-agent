@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 71.6,
+ "output": "### Chart: What genre of podcasts do you listen to?\nType: bar\nUnit: %\n| Entertainment and Celebrity News | 32 |\n| Sports | 28 |\n| Science / educational programs | 23 |\n| Current affairs and news | 19 |\n| Politics | 17 |\n| Music and Concerts | 13 |\n| Health and Lifestyle | 12 |\n| Business and Finance | 4 |\n| Religion and Spirituality | 2 |\n| Other | 1 |\nNotes: Note: Among those who have listened to podcasts in the last 30 days, N=189\n\n### Chart: Which podcasts service(s) do you use?\nType: bar\nUnit: %\n| YouTube | 71 |\n| Google Podcasts | 19 |\n| Spotify | 17 |\n| Apple Podcasts | 11 |\n| Podcast’s website | 3 |\n| Soundcloud | 2 |\n| Other | 7 |\n| Don't know | 4 |\n| Refuse to answer | 4 |\nNotes: Note: Among those who have listened to podcasts in the last 30 days, N=189"
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 134.6,
+ "output": "### Chart: How important is it to you personally to keep up with news and information? (%)\nType: stacked bar\nUnit: %\n| Category | Extremely important | Important | Moderately important | Not important | Not at all important | Don’t know |\n| --- | --- | --- | --- | --- | --- | --- |\n| National | 8 | 43 | 37 | 8 | 4 | 1 |\n| Male | 6 | 44 | 34 | 9 | 5 |  |\n| Female | 10 | 41 | 39 | 7 | 2 | 1 |\n| 18-34 | 8 | 40 | 37 | 11 | 5 |  |\n| 35-54 | 10 | 39 | 38 | 9 | 4 |  |\n| 55+ | 7 | 48 | 35 | 6 | 2 | 2 |\n| Capital | 11 | 45 | 35 | 6 | 4 |  |\n| Urban | 9 | 41 | 39 | 10 | 1 |  |\n| Rural | 6 | 42 | 37 | 9 | 5 | 2 |\n| Armenian | 14 | 46 | 27 | 7 | 5 | 1 |\n| Azerbaijani | 2 | 31 | 30 | 24 | 5 | 9 |\n| Georgian | 8 | 43 | 38 | 7 | 3 |  |\n| Secondary or lower | 6 | 36 | 41 | 12 | 4 | 1 |\n| Vocational | 8 | 48 | 34 | 7 | 3 |  |\n| Complete or incomplete tertiary | 12 | 51 | 31 | 3 | 3 |  |\n\nNotes: Georgia Media Consumption Survey 2024"
+}

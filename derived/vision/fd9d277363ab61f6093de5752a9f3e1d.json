@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 96.0,
+ "output": "### Chart: What genre was the content on YouTube? (%) (Multiple answers permitted)\nType: stacked bar\nUnit: %\n| National | Films or TV drama shows | Entertainment and Celebrity News | Sports | Science / educational programs | Music and Concerts | Current affairs and news | Health and Lifestyle | Politics | Business and Finance | Religion and Spirituality | Other |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n|  | 38 | 27 | 21 | 17 | 10 | 9 | 7 | 3 | 2 | 3 |  |\n| Male | 36 | 26 | 34 | 17 | 18 | 20 | 9 | 5 | 4 | 2 | 3 |\n| Female | 41 | 29 | 25 | 22 | 15 | 14 | 8 | 4 | 1 | 2 | 3 |\n| 18-34 | 33 | 27 | 25 | 19 | 16 | 7 | 3 | 3 | 1 | 3 |  |\n| 35-54 | 42 | 22 | 24 | 18 | 20 | 11 | 5 | 2 | 3 | 2 |  |\n| 55+ | 42 | 23 | 23 | 18 | 14 | 11 | 4 | 4 | 6 |  |\n\nNotes: Note: Among those who have watched videos on YouTube in the last 30 days, N=1036."
+}

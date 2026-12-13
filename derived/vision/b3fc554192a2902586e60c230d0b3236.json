@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 122.7,
+ "output": "### Chart: In your opinion, to what extent is Georgian news media free from undue political influence? (%)\nType: stacked bar\nUnit: %\n| Category | Completely free | Somewhat free | Neither free, nor influenced | Somewhat Influenced | Completely influenced | Don't know |\n| --- | --- | --- | --- | --- | --- | --- |\n| National | 10 | 19 | 25 | 21 | 11 | 13 |\n| Male | 11 | 19 | 23 | 22 | 11 | 14 |\n| Female | 9 | 18 | 27 | 20 | 12 | 12 |\n| 18-34 | 9 | 16 | 25 | 21 | 16 | 12 |\n| 35-54 | 9 | 19 | 26 | 25 | 9 | 12 |\n| 55+ | 12 | 21 | 25 | 17 | 9 | 15 |\n| Capital | 9 | 14 | 22 | 31 | 19 | 5 |\n| Urban | 10 | 23 | 28 | 17 | 8 | 14 |\n| Rural | 11 | 20 | 26 | 17 | 8 | 18 |\n| Armenian | 3 | 18 | 28 | 19 | 12 | 19 |\n| Azerbaijani | 16 | 28 | 8 | 2 | 45 |  |\n| Georgian | 11 | 19 | 25 | 22 | 12 | 10 |\n| Secondary or lower | 8 | 20 | 29 | 19 | 8 | 16 |\n| Vocational | 15 | 18 | 23 | 20 | 12 | 11 |\n| Complete or incomplete tertiary | 10 | 18 | 21 | 26 | 16 | 8 |\n\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

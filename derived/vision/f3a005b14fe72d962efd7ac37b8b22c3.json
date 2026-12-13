@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 61.5,
+ "output": "### Chart: Proportion who think it is important to focus more/less on video, audio, and text due to AI\nType: stacked bar\nUnit: %\n| Video | Much more | More | About the same | Don't know | Less | Much less |\n|---|---|---|---|---|---|---|\n| Video | 41% | 38% | 17% |  |  |  |\n| Audio | 26% | 45% | 23% |  |  |  |\n| Text | 15% | 56% | 18% |  |  |  |\nNotes: Base = 262."
+}

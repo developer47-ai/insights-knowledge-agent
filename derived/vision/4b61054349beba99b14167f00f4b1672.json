@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 156.9,
+ "output": "### Chart: How often do you watch, read, or hear the news? (%)\nType: stacked bar\nUnit: %\n| Category | Several times an hour | Several times a day | Once a day | Several times a week | Weekly | Less often | Never | Don't know |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| National | 4 | 40 | 31 | 10 | 3 | 9 | 4 |\n| Male | 3 | 42 | 27 | 10 | 3 | 11 | 4 |\n| Female | 4 | 38 | 34 | 10 | 3 | 7 | 3 |\n| 18-34 | 2 | 31 | 30 | 12 | 5 | 17 | 3 |\n| 35-54 | 2 | 36 | 36 | 12 | 3 | 6 | 6 |\n| 55+ | 7 | 52 | 26 | 6 | 2 | 4 | 31 |\n| Capital | 5 | 37 | 31 | 11 | 5 | 9 | 3 |\n| Urban | 3 | 44 | 31 | 8 | 3 | 7 | 4 |\n| Rural | 3 | 39 | 30 | 11 | 2 | 10 | 5 |\n| Armenian | 6 | 46 | 18 | 18 | 1 | 4 | 7 |\n| Azerbaijani | 4 | 40 | 18 | 10 | 3 | 12 | 11 |\n| Georgian | 4 | 39 | 33 | 10 | 3 | 9 | 3 |\n| Secondary or lower | 3 | 38 | 30 | 11 | 4 | 9 | 5 |\n| Vocational | 7 | 47 | 27 | 7 | 1 | 9 | 3 |\n| Complete or incomplete tertiary | 3 | 39 | 34 | 10 | 3 | 8 | 2 |\n\nNotes: Georgia Media Consumption Survey 2024"
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 88.4,
+ "output": "### Chart: How often do you use the internet? (%)\nType: stacked bar\nUnit: %\n| Age group | Multiple times per day | Once a day | Several times a week | Once a week | Several times a month (less than 4 times a month) | Once a month or less often | Never | Don't know |\n|---|---|---|---|---|---|---|---|---|\n| National | 66 | 12 | 3 | 11 | 1 | 15 | 1 |  |\n| 18-34 | 91 | 3 | 12 | 11 |  |  |  |  |\n| 35-54 | 73 | 16 | 3 | 11 | 5 |  |  |  |\n| 55+ | 35 | 17 | 4 | 12 | 2 | 38 | 2 |  |\n| Education level |  |  |  |  |  |  |  |  |\n| Secondary or lower | 63 | 12 | 4 | 11 | 16 | 2 |  |  |\n| Vocational | 55 | 15 | 3 | 12 | 1 | 24 |  |  |\n| Complete or incomplete tertiary | 78 | 11 | 2 | 1 | 7 |  |  |  |\n\nNotes: Source: Georgia Media Consumption Survey 2024"
+}

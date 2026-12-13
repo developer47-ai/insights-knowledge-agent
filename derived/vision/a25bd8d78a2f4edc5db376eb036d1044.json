@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 129.3,
+ "output": "### Chart: News avoidance\nType: stacked bar\nUnit: %\n| National figures | Politics | Business and Finance | Films or TV drama shows | Entertainment and Celebrity News | Current affairs and news | Sports | Religion and Spirituality | Music and Concerts | Health and Lifestyle | Other | Don't know / Refuse to answer |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| Politics | 49 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Business and Finance | 7 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Films or TV drama shows | 5 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Entertainment and Celebrity News | 4 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Current affairs and news | 3 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Sports | 3 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Religion and Spirituality | 3 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Music and Concerts | 3 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Health and Lifestyle | 2 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Other | 10 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n| Don't know / Refuse to answer | 12 | 7 | 5 | 4 | 3 | 3 | 3 | 3 | 2 | 10 | 12 |\n\nNotes: Georgia Media Consumption Survey 2024"
+}

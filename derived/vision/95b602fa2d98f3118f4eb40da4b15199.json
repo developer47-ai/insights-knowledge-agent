@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 111.6,
+ "output": "### Chart: In your opinion, has undue political influence in the media increased, remained the same, or decreased over the past 5 years? (%)\nType: stacked bar\nUnit: %\n| Category | Increased | Remained the same | Decreased | Don't know | Refuse to answer |\n| --- | --- | --- | --- | --- | --- |\n| National | 32 | 35 | 12 | 20 | 1 |\n| Male | 32 | 33 | 13 | 21 | 1 |\n| Female | 32 | 37 | 12 | 19 | 1 |\n| 18-34 | 38 | 25 | 12 | 24 | 1 |\n| 35-54 | 30 | 41 | 11 | 18 | 1 |\n| 55+ | 28 | 40 | 14 | 18 | 1 |\n| Capital | 44 | 29 | 11 | 16 | 1 |\n| Urban | 30 | 37 | 11 | 21 | 1 |\n| Rural | 25 | 39 | 14 | 22 | 1 |\n| Armenian | 31 | 31 | 11 | 27 | 1 |\n| Azerbaijani | 7 | 26 | 16 | 51 | 1 |\n| Georgian | 34 | 36 | 12 | 17 | 1 |\n| Secondary or lower | 26 | 34 | 13 | 26 | 1 |\n| Vocational | 33 | 38 | 11 | 17 | 1 |\n| Complete or incomplete tertiary | 42 | 36 | 11 | 10 | 1 |\nTrend: NO\nNotes: Georgia Media Consumption Survey 2024"
+}

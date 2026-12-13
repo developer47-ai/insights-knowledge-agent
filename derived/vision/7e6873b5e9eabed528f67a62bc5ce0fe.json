@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 139.4,
+ "output": "### Chart: Which media do you trust the most? (%)\nType: bar\nUnit: %\n| National | Television news programs | Social media and messaging apps | News websites or apps | Radio news | Printed newspapers or magazines | Other | None | Don't know | Refuse to answer |\n|---|---|---|---|---|---|---|---|---|---|\n| National | 37 | 33 | 312 | 21 | 21 |  |  |  |  |\n| Male | 35 | 34 | 212 | 22 | 21 |  |  |  |  |\n| Female | 39 | 33 | 31 | 19 | 31 |  |  |  |  |\n| 18-34 | 13 | 57 | 32 | 22 | 21 |  |  |  |  |\n| 35-54 | 36 | 31 | 512 | 22 | 12 | 21 |  |  |  |\n| 55+ | 61 | 14 | 112 | 17 | 4 |  |  |  |  |\n| Capital | 27 | 31 | 43 | 28 | 43 |  |  |  |  |\n| Urban | 44 | 34 | 11 | 18 | 21 |  |  |  |  |\n| Rural | 40 | 35 | 311 | 17 | 2 |  |  |  |  |\n| Armenian | 34 | 41 | 2121 | 15 | 4 |  |  |  |  |\n| Azerbaijani | 37 | 39 | 12 | 2 | 6 | 31 |  |  |  |\n| Georgian | 37 | 33 | 212 | 22 | 21 |  |  |  |  |\n| Secondary or lower | 36 | 37 | 212 | 19 | 3 |  |  |  |  |\n| Vocational | 49 | 25 | 11 | 18 | 24 |  |  |  |  |\n| Complete or incomplete tertiary | 32 | 34 | 412 | 25 | 21 |  |  |  |  |\n\nNotes: 8 “Reuters Institute Digital News Report 2024,” Reuters Institute for the Study of Journalism, 2024, https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024."
+}

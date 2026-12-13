@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 78.0,
+ "output": "### Chart: Different uses of AI that will be important in 2026\nType: stacked bar\nUnit: %\n| Back-end automation (e.g. tagging, transcription, copyediting) | 64% | 33% |\n| Coding and product development | 44% | 37% | 10% | 7% |\n| Distribution and recommendations (e.g. personalised home pages, alerts, etc) | 36% | 37% | 15% | 9% | 3% |\n| Commercial uses (e.g. better propensity to pay models, etc) | 33% | 35% | 8% | 12% | 12% |\n| Newsgathering (e.g. help identifying stories/interrogate data) | 29% | 53% | 13% | 4% |\n| Content creation albeit with human oversight (e.g. summaries, headlines, graphics, video) | 29% | 45% | 16% | 9% |\nTrend: NO\nNotes: Base = 266."
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 79.2,
+ "output": "### Chart: On which platforms do you follow personalities/influencers/bloggers, who post about different topics? (%) (multiple answers permitted)\nType: bar\nUnit: %\n| Platform | Facebook | Instagram | TikTok | YouTube | X (Twitter) | None | Don't know | Refuse to answer |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Facebook | 15 |  |  |  |  |  |  |  |\n| Instagram |  | 11 |  |  |  |  |  |  |\n| TikTok |  |  | 5 |  |  |  |  |  |\n| YouTube |  |  |  | 4 |  |  |  |  |\n| X (Twitter) |  |  |  |  | 1 |  |  |  |\n| None |  |  |  |  |  | 68 |  |  |\n| Don't know |  |  |  |  |  |  | 2 |  |\n| Refuse to answer |  |  |  |  |  |  |  | 2 |\nNotes: Note: Among those who interact with posts on social media, N=1618. 'Signal' is excluded from the chart as it was mentioned by only 0.07% of respondents."
+}

@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 47.4,
+ "output": "### Chart: Most used platforms\nType: bar\nUnit: %\n| Facebook | YouTube | Instagram | TikTok | WhatsApp | Viber | Telegram | X (Twitter) |\n|---|---|---|---|---|---|---|---|\n| 88 | 56 | 36 | 32 | 29 | 27 | 8 | 2 |\nNotes: Note: Among those who use the internet, N=1768"
+}

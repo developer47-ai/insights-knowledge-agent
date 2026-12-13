@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 61.9,
+ "output": "### Chart: Proportion concerned about the different impact of creators on publishing\nType: stacked bar\nUnit: %\n| Taking time and attention away | Very concerned | Somewhat concerned | Slightly concerned | Not at all concerned | Don't know |\n|---|---|---|---|---|---|\n|  | 24% | 46% | 21% | 8% |  |\n| Losing talent | Very concerned | Somewhat concerned | Slightly concerned | Not at all concerned | Don't know |\n|  | 10% | 29% | 33% | 27% |  |\nNotes: Base = 263."
+}

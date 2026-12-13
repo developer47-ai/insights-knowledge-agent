@@ -1,0 +1,6 @@
+{
+ "model": "qwen3-vl:8b-instruct",
+ "prompt_version": "v4",
+ "seconds": 54.3,
+ "output": "### Chart: Categories of GEO/AEO Services\nType: table\nUnit: count\n| Category | Example companies | Logos |\n| --- | --- | --- |\n| Agencies | First Page Sage, Omniscient Digital, iPullRank, WebFX |  |\n| Specialist consultancies | Animalz, Discovered Labs, etc |  |\n| Analytics and monitoring tools | Gauge, Profound, Otterly.AI, Hall |  |\n| Content optimisation services | Writesonic, Semrush AI Toolkit, Writer etc. |  |\n\nNotes: Source: THE REUTERS INSTITUTE FOR THE STUDY OF JOURNALISM"
+}
