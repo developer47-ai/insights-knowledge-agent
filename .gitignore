@@ -13,3 +13,6 @@ wheels/
 data/
 .env
 *.part
+
+# evaluation history stays local; eval/results/latest.* is committed for the /checks page
+eval/results/20*.json

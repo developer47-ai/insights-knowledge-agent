@@ -28,6 +28,7 @@ C_NS = {"c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
 # not shown and are ignored.
 MIN_PICTURE_AREA = 0.08
 READABLE_IMAGES = {"png", "jpg", "jpeg", "gif", "bmp", "tiff"}
+HEADLINE_PT = 28  # text this large holding a number is a slide's call-out figure
 
 
 def _walk(shapes, dx: int = 0, dy: int = 0):
@@ -113,12 +114,20 @@ def render_slide_composite(slide, slide_w: int, slide_h: int, width_px: int = 14
 
 
 def _fmt_number(v: float, fmt: str) -> str:
-    if "%" in fmt:
-        decimals = len(fmt.split(".")[1].split("%")[0]) if "." in fmt else 0
+    """Format a chart value the way its Excel number format displays it.
+
+    An unquoted % scales by 100 (0.52 -> "52%"); an escaped or quoted one (0\\% or
+    0"%") is a literal sign (82 -> "82%"), as in some of the deck's charts.
+    """
+    scaling = re.sub(r'"[^"]*"|\\.', "", fmt)  # drop quoted and escaped literals
+    if "%" in scaling:
+        decimals = len(scaling.split(".")[1].split("%")[0]) if "." in scaling else 0
         return f"{v * 100:.{decimals}f}%"
     if abs(v - round(v)) < 1e-9:
-        return f"{int(round(v)):,}" if abs(v) >= 10000 else str(int(round(v)))
-    return f"{v:.2f}".rstrip("0").rstrip(".")
+        s = f"{int(round(v)):,}" if abs(v) >= 10000 else str(int(round(v)))
+    else:
+        s = f"{v:.2f}".rstrip("0").rstrip(".")
+    return s + "%" if "%" in fmt else s
 
 
 def _pts(el) -> dict[int, str]:
@@ -238,6 +247,12 @@ def extract_pptx(path: Path, src: SourceInfo, vision: VisionReader | None) -> li
             elif sh.has_text_frame:
                 t = "\n".join(" ".join(p.text.split()) for p in sh.text_frame.paragraphs if p.text.strip())
                 if t and t != str(n) and t != title:
+                    # Big call-out numbers (e.g. "37%" in 32pt under "Trust in news, global")
+                    # lose their visual emphasis as plain text; label them so the model
+                    # knows they are the slide's headline figure.
+                    sizes = [r.font.size.pt for p in sh.text_frame.paragraphs for r in p.runs if r.font.size]
+                    if sizes and max(sizes) >= HEADLINE_PT and len(t) <= 40 and any(ch.isdigit() for ch in t):
+                        t = "Headline figure: " + " ".join(t.split())
                     texts.append(t)
         # Large, visible pictures may be charts. Pictures parked off the slide are not shown.
         for sh, x, y, w, h in _abs_shapes(slide.shapes):

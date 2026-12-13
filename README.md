@@ -24,7 +24,7 @@ The files it answers from:
 | **1. Gets each file from its source** | `sources.yaml` lists only *where* files live. Every index build downloads them: the Reuters files by direct link (with ETag, so unchanged files aren't re-downloaded), the Georgia files through the Zenodo REST API (record lookup → pick the exact English file by name → download → verify Zenodo's MD5 checksum). No source file is in the repository. |
 | **2. Works on the whole file, including graphs** | PowerPoint: slide text, tables, speaker notes, and **the data behind all 122 native charts, read exactly from the chart XML**. PDF: page text, tables, and every page with a chart is rendered and read by a local vision model (`qwen3-vl:8b`). Word: every question with its instructions and answer-option tables. |
 | **3. Trustworthy, checkable, honest** | Every sentence with a fact carries a citation. Each citation opens a card naming the publication and publisher, the slide/page/question, the exact passage, and a link to the original file (PDFs open at the page). Chart data is labelled *exact* (from the file) or *AI-read (approximate)*. Every number in an answer is looked up in the sources it cites; numbers that can't be found are flagged. If the files don't cover a question, the agent says so and shows the closest material instead of guessing. |
-| **4. Public link, nothing to install** | A single Docker image serving a plain web page, hosted on Render's free tier; answers from Gemini's free API with Groq as fallback. See "Where it runs". |
+| **4. Public link, nothing to install** | A single Docker image serving a plain web page, hosted on Render's free tier; answers from free hosted open-weight models (Groq, with Gemini as fallback). See "Where it runs". |
 | **5. Checked, and shows how** | 37 questions with hand-checked answers (incl. chart-only facts, follow-ups, cross-file and unanswerable questions), scored automatically on routing, retrieval, correctness, citation and honesty; plus unit tests on the real files. Results are published in the app. |
 
 ---
@@ -139,7 +139,7 @@ default) answers.
 
 ```bash
 uv sync
-cp .env.example .env                                # choose the answer model
+cp .env.example .env                                # local Ollama by default; add keys for hosted models
 uv run python -m insights_agent.ingest              # fetch files, extract, read charts, index
 uv run python -m insights_agent.api                 # http://localhost:7860
 uv run python -m insights_agent.evaluate            # score the evaluation set
@@ -153,7 +153,8 @@ Models used by default (all free):
 | Role | Model | Where it runs |
 |---|---|---|
 | Chart reading (ingestion) | `qwen3-vl:8b-instruct` | Ollama, local |
-| Answers and routing | `qwen3.5:9b` locally; configurable | Ollama, or any OpenAI-compatible endpoint |
+| Answers and routing (local) | `qwen3.5:9b` | Ollama |
+| Answers and routing (public link) | `gpt-oss-120b` / `gpt-oss-20b`, then `gemini-3.5-flash-lite`, then `qwen3.8-27b` | Groq and Google AI Studio free tiers |
 | Embeddings | `nomic-embed-text-v1.5` (int8 ONNX) | in-process |
 | Reranking | `ms-marco-MiniLM-L-6-v2` (int8 ONNX) | in-process |
 
@@ -164,11 +165,25 @@ Models used by default (all free):
 | Web app + retrieval | Render free web service (Docker, 0.1 CPU / 512 MB) | Free, public HTTPS link, deploys from the private GitHub repo on every push (`render.yaml`) |
 | Index | Built inside the Docker image at build time | Every build downloads the four files from their sources and re-extracts them; the running app only loads the index (~280 MB RAM), so it starts quickly after the free tier's idle sleep |
 | Chart readings | `derived/vision/` in the repo | A free server can't run a vision model; readings are made locally with Ollama and reused when a page renders to the same image |
-| Answer + routing model | Gemini Flash (Google AI Studio free tier), falling back to `gpt-oss-120b` on Groq's free tier | Strong, fast models at no cost; the fallback keeps the link working when one free daily quota runs out |
+| Answer + routing model | Groq `gpt-oss-120b` (answers) and `gpt-oss-20b` (routing), falling back to Gemini `3.5-flash-lite`, then Groq `qwen3.8-27b` – all free tiers | Strong, fast open-weight models at no cost; each provider/model has its own daily quota, so the chain keeps the link working when one runs out or is overloaded |
 
 Free-tier trade-offs: the service sleeps after 15 minutes without visitors, so the first
 question after a quiet spell waits about a minute while it wakes; free model quotas cap the
 number of questions per day.
+
+**Why not Ollama for the public link's answers?** The free server has 0.1 CPU and 512 MB RAM;
+even a 3B model needs ~2 GB, a 9B model ~7 GB. Ollama's hosted service no longer has free
+usage, and pointing the server at a laptop's Ollama would make the link depend on that laptop
+being awake (and answers took 30–90 s, up to ~4 min under load, on its CPU). So Ollama does the
+heavy *offline* work – reading the charts with `qwen3-vl:8b` – and is the local/offline answer
+model (`ANSWER_MODELS=ollama:qwen3.5:9b`); the public link uses free hosted open-weight models.
+
+**How the hosted models were chosen (measured 13 Dec 2026).** Gemini's newest Flash models
+(`3.8`, `3.7`, `3.6`) were overloaded (HTTP 503), timed out, or hit the free quota (HTTP 429)
+on real prompts; `gemini-2.5-flash` is retired. `gemini-3.5-flash-lite` answered in ~2 s, and
+Groq's `gpt-oss-120b` answered every evaluation question in ~1–3 s. Hence Groq first, Gemini
+Flash-Lite second. Models are configured as ordered `provider:model` lists, so this is a
+settings change, not a code change, when the free tiers move again.
 
 Alternatives considered: running everything on a laptop with Ollama behind a tunnel (free and
 private, but the link dies when the laptop sleeps and answers take 30–90 s on CPU); Hugging Face

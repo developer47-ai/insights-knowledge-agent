@@ -126,15 +126,16 @@ questions:
     category: text
     question: How confident are news leaders about the prospects for journalism in 2026?
     sources: [trends2026]
-    units: [trends2026:page:5]
+    units: [trends2026:page:5, trends2026:page:9]
     must_include: ["38%"]
 
   - id: tr_search_traffic
     category: text
     question: What do publishers expect to happen to traffic from search engines over the next three years?
     sources: [trends2026]
-    units: [trends2026:page:6]
-    must_include: ["40%"]
+    units: [trends2026:page:6, trends2026:page:12]
+    # summary says "more than 40%", the detailed page "-43%"; either is correct
+    must_include: [["40%", "43%"]]
 
   - id: tr_google_referrals
     category: image_chart
@@ -147,7 +148,7 @@ questions:
     category: text
     question: What share of news leaders expect agentic AI tools to have a large impact on the news industry?
     sources: [trends2026]
-    units: [trends2026:page:6]
+    units: [trends2026:page:6, trends2026:page:41]
     must_include: ["75%"]
 
   - id: tr_revenue_focus

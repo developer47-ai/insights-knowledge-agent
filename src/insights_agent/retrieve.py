@@ -36,7 +36,8 @@ def tokenize(text: str) -> list[str]:
 @dataclass
 class UnitHit:
     unit: Unit
-    score: float  # best reranker score among its passages
+    score: float  # best passage score, including the router's boost
+    raw: float = float("-inf")  # best passage score without the boost
     passages: list[tuple[Passage, float]] = field(default_factory=list)
 
 
@@ -105,12 +106,22 @@ class Retriever:
             if h is None:
                 h = by_unit[p.unit_id] = UnitHit(self.index.units[p.unit_id], adj)
             h.score = max(h.score, adj)
+            h.raw = max(h.raw, s)
             h.passages.append((p, s))
         ranked = sorted(by_unit.values(), key=lambda h: -h.score)
         for h in ranked:
             h.passages.sort(key=lambda t: -t[1])
 
         picked = ranked[:k_units]
+        # The router's boost must not be able to hide the best matches from other files:
+        # keep the last two places for the best units by unboosted score.
+        if boost and k_units > 2:
+            picked = ranked[: k_units - 2]
+            for h in sorted(by_unit.values(), key=lambda h: -h.raw):
+                if len(picked) >= k_units:
+                    break
+                if h not in picked:
+                    picked.append(h)
         # make sure each requested source is represented (comparison questions)
         if per_source_min and sources and len(sources) > 1:
             for sid in sources:

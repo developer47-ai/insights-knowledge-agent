@@ -153,11 +153,11 @@ def to_markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-async def main_async(only: list[str] | None, label: str) -> dict:
+async def main_async(only: list[str] | None, label: str, pace: float = 0.0) -> dict:
     s = get_settings()
     index = Index(s.index_dir)
     models = s.data_dir / "models"
-    reranker = Reranker(s.rerank_repo, s.rerank_file, models) if s.rerank else None
+    reranker = Reranker(s.rerank_repo, s.rerank_file, models) if s.use_reranker else None
     retriever = Retriever(index, Embedder(s.embed_repo, s.embed_file, models), reranker)
     llm, router = from_settings(s)
     agent = Agent(s, index, retriever, llm, router)
@@ -166,7 +166,18 @@ async def main_async(only: list[str] | None, label: str) -> dict:
         questions = [q for q in questions if q["id"] in only]
     rows = []
     for i, q in enumerate(questions, 1):
-        r = await run_one(agent, q)
+        if pace and i > 1:
+            await asyncio.sleep(pace)  # free tiers cap tokens per minute; real users don't fire 37 questions at once
+        try:
+            r = await run_one(agent, q)
+        except Exception as e:  # noqa: BLE001 - a failed question is a result, not a crash
+            answerable = q.get("answerable", True)
+            r = {"id": q["id"], "category": q["category"], "question": q["question"], "answerable": answerable,
+                 "expected_sources": q.get("sources", []), "routed": [], "retrieved": [], "cited_units": [],
+                 "not_found": False, "answer": f"ERROR: {e}"[:500], "refusal_ok": False, "answer_ok": False,
+                 "numbers": 0, "numbers_supported": 0, "unsupported": [], "seconds": 0.0, "error": True}
+            if answerable:
+                r.update(route_ok=False, retrieval_ok=False, citation_ok=False, missing_facts=q["must_include"])
         rows.append(r)
         print(f"[{i}/{len(questions)}] {'PASS' if r['answer_ok'] else 'FAIL'} {q['id']} ({r['seconds']}s)"
               + (f" missing={r.get('missing_facts')}" if r.get("missing_facts") else ""), flush=True)
@@ -217,12 +228,13 @@ def main() -> None:
     ap.add_argument("--only", help="comma-separated question ids")
     ap.add_argument("--label", default="", help="free text stored with the results")
     ap.add_argument("--retrieval-only", action="store_true", help="score search alone (no LLM), reranker on vs off")
+    ap.add_argument("--pace", type=float, default=0.0, help="seconds to wait between questions")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING)
     if args.retrieval_only:
         retrieval_only()
         return
-    report = asyncio.run(main_async(args.only.split(",") if args.only else None, args.label))
+    report = asyncio.run(main_async(args.only.split(",") if args.only else None, args.label, args.pace))
     s = report["summary"]
     print(json.dumps({k: v for k, v in s.items() if k != "by_category"}, indent=1))
 

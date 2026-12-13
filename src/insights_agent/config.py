@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,24 +18,23 @@ class Settings(BaseSettings):
     sources_file: Path = ROOT / "sources.yaml"
     data_dir: Path = ROOT / "data"  # downloads, caches and the built index (not in git)
 
-    # Answer model. provider "ollama" talks to Ollama's native API (local or ollama.com);
-    # provider "openai" talks to any OpenAI-compatible endpoint.
-    llm_provider: str = "ollama"
-    llm_base_url: str = "http://localhost:11434"
-    llm_api_key: str = ""
-    llm_model: str = "qwen3.5:9b"
+    # Models, as ordered lists of "provider:model"; the next one is tried when one is
+    # rate-limited, overloaded, slow or unreachable. Providers: ollama (local), groq,
+    # gemini (Google AI Studio; "gemini:auto" picks the newest Flash models), openai
+    # (any OpenAI-compatible endpoint at OPENAI_BASE_URL).
+    # "auto": Groq / Gemini models for the keys that are set, then local Ollama
+    answer_models: str = "auto"
+    router_models: str = "auto"
+    # (older setups named these LLM_API_KEY / FALLBACK_API_KEY; both are accepted)
+    gemini_api_key: str = Field("", validation_alias=AliasChoices("GEMINI_API_KEY", "LLM_API_KEY"))
+    groq_api_key: str = Field("", validation_alias=AliasChoices("GROQ_API_KEY", "FALLBACK_API_KEY"))
+    openai_api_key: str = ""
+    openai_base_url: str = ""
+    ollama_base_url: str = "http://localhost:11434"
     llm_temperature: float = 0.1
-    llm_timeout_s: float = 600.0
-    llm_reasoning_effort: str = ""  # for reasoning models behind an OpenAI-compatible API
-    # Optional smaller/faster model for routing; defaults to llm_model
-    router_model: str = ""
-    # Optional second provider, used when the first is rate-limited or unreachable
-    fallback_provider: str = ""
-    fallback_base_url: str = ""
-    fallback_api_key: str = ""
-    fallback_model: str = ""
-    fallback_router_model: str = ""
-    fallback_reasoning_effort: str = ""
+    llm_timeout_s: float = 600.0  # local Ollama on CPU can be slow
+    api_timeout_s: float = 25.0  # hosted APIs: give up and try the next model after this
+    llm_reasoning_effort: str = "low"  # for reasoning models behind hosted APIs
 
     # Vision model that reads charts during ingestion (Ollama)
     vision_base_url: str = "http://localhost:11434"
@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # Retrieval behaviour
     # The cross-encoder reranker is the most CPU-hungry step; on a 0.1-CPU free server it
     # is turned off and the (strong, hosted) answer model gets more candidates instead.
-    rerank: bool = True
+    rerank: bool | None = None  # None: on when the machine has at least one full CPU
     top_children: int = 40  # candidates sent to the reranker (or ranked by fusion alone)
     top_parents: int = 6  # pages/slides/questions given to the answer model
     context_char_budget: int = 14000
@@ -70,6 +70,14 @@ class Settings(BaseSettings):
     build_on_start: bool = True
     # Optional URL of a vision-cache archive to download before building on start
     vision_cache_url: str = ""
+
+    @property
+    def use_reranker(self) -> bool:
+        if self.rerank is not None:
+            return self.rerank
+        from .embeddings import _cpu_budget
+
+        return _cpu_budget() >= 1.0
 
     @property
     def downloads_dir(self) -> Path:

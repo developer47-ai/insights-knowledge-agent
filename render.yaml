@@ -1,5 +1,6 @@
 # Render Blueprint: one free web service built from the Dockerfile.
-# Secrets (API keys, model ids) are marked sync: false and entered in the Render dashboard.
+# The two API keys are secrets (sync: false): Render asks for them when the Blueprint
+# is applied, and they can be changed later under the service's "Environment" tab.
 services:
   - type: web
     name: insights-knowledge-agent
@@ -10,35 +11,29 @@ services:
     healthCheckPath: /api/status
     autoDeploy: true
     envVars:
-      - key: LLM_PROVIDER
-        value: openai
-      - key: LLM_BASE_URL
-        value: https://generativelanguage.googleapis.com/v1beta/openai
-      - key: LLM_MODEL
-        value: auto  # newest stable Gemini Flash model the key can use
-      - key: LLM_API_KEY
+      - key: GROQ_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Ordered "provider:model" lists; the next model is tried when one is rate-limited,
+      # overloaded, slow or down. Measured 13 Dec 2026: Groq gpt-oss-120b answered every
+      # test question in ~1-3 s; Gemini's newest Flash models were overloaded or over
+      # quota on the free tier, gemini-3.5-flash-lite stayed fast.
+      - key: ANSWER_MODELS
+        value: groq:openai/gpt-oss-120b,gemini:gemini-3.5-flash-lite,groq:qwen/qwen3.8-27b
+      - key: ROUTER_MODELS
+        value: groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite
       - key: LLM_REASONING_EFFORT
         value: low
-      - key: FALLBACK_PROVIDER
-        value: openai
-      - key: FALLBACK_BASE_URL
-        value: https://api.groq.com/openai/v1
-      - key: FALLBACK_MODEL
-        value: openai/gpt-oss-120b
-      - key: FALLBACK_ROUTER_MODEL
-        value: openai/gpt-oss-20b
-      - key: FALLBACK_API_KEY
-        sync: false
-      - key: FALLBACK_REASONING_EFFORT
-        value: low
+      - key: API_TIMEOUT_S
+        value: "25"
       - key: VISION_MODE
         value: cache
-      # 0.1 CPU: skip the cross-encoder (measured: same hit rate, 100x faster) and give
-      # the hosted model more candidate slides/pages instead
+      # 0.1 CPU: skip the cross-encoder (measured: same hit rate, 100x faster). Context is
+      # kept to ~3k tokens so Groq's free 8,000 tokens/minute fits ~2 answers a minute.
       - key: RERANK
         value: "false"
       - key: TOP_PARENTS
-        value: "8"
+        value: "6"
       - key: CONTEXT_CHAR_BUDGET
-        value: "20000"
+        value: "12000"

@@ -33,6 +33,42 @@ def test_numbers_in_chart_tables_count_as_support():
     assert check_answer("TV reached 52% [1].", [u])["supported"] == 1
 
 
+def test_chart_number_formats_scale_only_real_percent_formats():
+    from insights_agent.extract.pptx_extract import _fmt_number
+
+    assert _fmt_number(0.52, "0%") == "52%"
+    assert _fmt_number(0.525, "0.0%") == "52.5%"
+    assert _fmt_number(82, "0\\%") == "82%"  # escaped: literal sign, no scaling
+    assert _fmt_number(82, '0"%"') == "82%"
+    assert _fmt_number(97520, "#,##0") == "97,520"
+    assert _fmt_number(-3, "General") == "-3"
+
+
+def test_long_units_keep_the_matching_passage_instead_of_the_first_lines():
+    from insights_agent.agent import unit_context
+    from insights_agent.models import Passage
+
+    filler = "\n".join(f"Background paragraph {i} " + "x" * 300 for i in range(12))
+    u = unit("p")
+    u.text = filler + "\nThree-quarters (75%) expect agentic tools to have a large impact."
+    answer = Passage(id="s:page:1#t4", unit_id=u.id, source_id="s",
+                     text="hdr\nThree-quarters (75%) expect agentic tools to have a large impact.")
+    other = Passage(id="s:page:1#t0", unit_id=u.id, source_id="s", text="hdr\nBackground paragraph 0")
+    src = {"short_name": "Trends 2026", "publisher": "RISJ"}
+    plain = unit_context(u, src, 1500)
+    smart = unit_context(u, src, 1500, [(answer, 5.0), (other, 1.0)])
+    assert "75%" not in plain and "75%" in smart
+    assert smart.index("Background paragraph 0") < smart.index("75%")  # document order kept
+
+
+def test_other_citation_styles_are_normalised():
+    from insights_agent.agent import normalize_citations
+
+    text = normalize_citations("Lack of resources, 62%【1†L62-L66】【1†chart】 and TV 52 % 【5】.")
+    assert text == "Lack of resources, 62%[1][1] and TV 52 % [5]."
+    assert cited_numbers(text) == {1, 5}
+
+
 def test_invalid_citation_numbers_are_reported():
     assert check_answer("Something [3].", [unit("x")])["invalid_citations"] == [3]
     assert cited_numbers("a [1][2] b [3, 4]") == {1, 2, 3, 4}
@@ -104,6 +140,19 @@ def test_fallback_moves_to_the_next_model_when_one_is_rate_limited():
 
     text, js = asyncio.run(run())
     assert text == "Ten percent [1]." and js == "{}" and chain.label == "backup"
+
+
+def test_model_lists_parse_providers_and_skip_missing_keys():
+    from types import SimpleNamespace
+
+    from insights_agent.llm import build_chain
+
+    s = SimpleNamespace(groq_api_key="k", gemini_api_key="", openai_api_key="", openai_base_url="",
+                        ollama_base_url="http://localhost:11434", llm_timeout_s=600, api_timeout_s=25,
+                        llm_reasoning_effort="low")
+    chain = build_chain("groq:openai/gpt-oss-120b, gemini:gemini-3.5-flash-lite, ollama:qwen3.5:9b", s, 0.1)
+    assert [m.label for m in chain] == ["openai/gpt-oss-120b (groq)", "qwen3.5:9b (ollama)"]  # no gemini key
+    assert chain[0].base_url == "https://api.groq.com/openai/v1" and chain[1].provider == "ollama"
 
 
 def test_tounicode_ranges_with_arrays_are_parsed_and_rewritten():

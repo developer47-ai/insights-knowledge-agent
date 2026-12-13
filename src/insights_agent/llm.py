@@ -18,8 +18,9 @@ class LLMError(RuntimeError):
 class LLM:
     def __init__(self, provider: str, base_url: str, model: str, api_key: str = "",
                  temperature: float = 0.1, timeout_s: float = 600.0, num_ctx: int = 16384,
-                 reasoning_effort: str = ""):
+                 reasoning_effort: str = "", vendor: str = ""):
         self.provider = provider
+        self.vendor = vendor or provider  # who serves it (groq, gemini, ollama), for labels
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
@@ -30,7 +31,7 @@ class LLM:
 
     @property
     def label(self) -> str:
-        return f"{self.model} ({self.provider})"
+        return f"{self.model} ({self.vendor})"
 
     def _headers(self) -> dict:
         return {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -153,19 +154,28 @@ class FallbackLLM:
         raise LLMError("no model available: " + " | ".join(errors))
 
 
-def pick_model(base_url: str, api_key: str) -> str:
-    """For LLM_MODEL=auto: choose the newest stable Gemini Flash model the key can use.
+def pick_models(base_url: str, api_key: str) -> list[str]:
+    """For gemini:auto: the newest stable Gemini Flash model, then the newest Flash-Lite.
 
     Model names change often (previews, retirements), so the app asks the API which
-    models exist instead of hard-coding one.
+    models exist instead of hard-coding one. The Lite model is a backup: on the free
+    tier, the newest full models are often overloaded right after release.
     """
+    best = pick_model(base_url, api_key)
+    lite = pick_model(base_url, api_key, lite=True)
+    return list(dict.fromkeys(m for m in (best, lite) if m))
+
+
+def pick_model(base_url: str, api_key: str, lite: bool = False) -> str:
+    """Newest stable Gemini Flash (or Flash-Lite) model the key can use."""
     import re
 
     r = httpx.get(f"{base_url.rstrip('/')}/models", headers={"Authorization": f"Bearer {api_key}"}, timeout=20)
     r.raise_for_status()
     ids = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
-    skip = ("lite", "image", "tts", "audio", "live", "embedding", "vision", "learnlm", "robotics")
-    flash = [i for i in ids if "gemini" in i and "flash" in i and not any(s in i for s in skip)]
+    skip = ("image", "tts", "audio", "live", "embedding", "vision", "learnlm", "robotics", "omni")
+    flash = [i for i in ids if "gemini" in i and "flash" in i and not any(s in i for s in skip)
+             and (("lite" in i) == lite) and "latest" not in i]
 
     def key(i: str):
         v = re.search(r"gemini-(\d+(?:\.\d+)?)", i)
@@ -173,35 +183,83 @@ def pick_model(base_url: str, api_key: str) -> str:
         return (stable, float(v.group(1)) if v else 0.0, -len(i))
 
     if not flash:
+        if lite:
+            return ""
         raise LLMError(f"no Gemini Flash model available to this key; models: {ids[:20]}")
     choice = max(flash, key=key)
-    log.info("LLM_MODEL=auto -> %s", choice)
+    log.info("gemini:auto -> %s", choice)
     return choice
 
 
+HOSTED = {  # provider -> (OpenAI-compatible base URL, settings attribute holding its key)
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini_api_key"),
+    "groq": ("https://api.groq.com/openai/v1", "groq_api_key"),
+    "openai": ("", "openai_api_key"),  # base URL from OPENAI_BASE_URL
+}
+
+
+def build_chain(spec: str, s, temperature: float) -> list[LLM]:
+    """Turn "groq:openai/gpt-oss-120b,gemini:auto,ollama:qwen3.5:9b" into models.
+
+    Providers without a key are skipped (with a log line), so the same list works
+    locally and on a server that only has some of the keys.
+    """
+    chain: list[LLM] = []
+    for item in (x.strip() for x in spec.split(",")):
+        if not item:
+            continue
+        provider, _, model = item.partition(":")  # split on the first colon only
+        if provider == "ollama":
+            chain.append(LLM("ollama", s.ollama_base_url, model, "", temperature, s.llm_timeout_s))
+            continue
+        if provider not in HOSTED:
+            raise ValueError(f"unknown provider {provider!r} in {item!r}")
+        base, key_attr = HOSTED[provider]
+        base = base or s.openai_base_url
+        key = getattr(s, key_attr)
+        if not key:
+            log.warning("skipping %s: %s is not set", item, key_attr.upper())
+            continue
+        names = [model]
+        if provider == "gemini" and model == "auto":
+            try:
+                names = pick_models(base, key)
+            except Exception as e:  # noqa: BLE001
+                log.warning("gemini:auto failed (%s); skipping", e)
+                continue
+        for name in names:
+            chain.append(LLM("openai", base, name, key, temperature, s.api_timeout_s,
+                             reasoning_effort=s.llm_reasoning_effort, vendor=provider))
+    return chain
+
+
+def default_chains(s) -> tuple[str, str]:
+    """ANSWER_MODELS / ROUTER_MODELS = auto: hosted models for the keys that are set
+    (in the order measured best on the free tiers), with local Ollama last."""
+    answer, router = [], []
+    if s.groq_api_key:
+        answer.append("groq:openai/gpt-oss-120b")
+        router.append("groq:openai/gpt-oss-20b")
+    if s.gemini_api_key:
+        answer.append("gemini:gemini-3.5-flash-lite")
+        router.append("gemini:gemini-3.5-flash-lite")
+    if s.groq_api_key:
+        answer.append("groq:qwen/qwen3.8-27b")
+    answer.append("ollama:qwen3.5:9b")
+    router.append("ollama:qwen3.5:9b")
+    return ",".join(answer), ",".join(router)
+
+
 def from_settings(s) -> tuple[FallbackLLM, FallbackLLM]:
-    """Build (answer model, router model) chains from settings."""
-    has_fallback = bool(s.fallback_provider and s.fallback_model and s.fallback_api_key)
-    model = s.llm_model
-    answer: list[LLM] = []
-    router: list[LLM] = []
-    try:
-        if model in ("", "auto") and s.llm_provider == "openai":
-            model = pick_model(s.llm_base_url, s.llm_api_key)
-        answer.append(LLM(s.llm_provider, s.llm_base_url, model, s.llm_api_key, s.llm_temperature,
-                          s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort))
-        router.append(LLM(s.llm_provider, s.llm_base_url, s.router_model or model, s.llm_api_key, 0.0,
-                          s.llm_timeout_s, reasoning_effort=s.llm_reasoning_effort))
-    except Exception as e:  # noqa: BLE001
-        if not has_fallback:
-            raise
-        log.warning("primary model unavailable (%s); using the fallback only", e)
-    if has_fallback:
-        answer.append(LLM(s.fallback_provider, s.fallback_base_url, s.fallback_model, s.fallback_api_key,
-                          s.llm_temperature, s.llm_timeout_s, reasoning_effort=s.fallback_reasoning_effort))
-        router.append(LLM(s.fallback_provider, s.fallback_base_url, s.fallback_router_model or s.fallback_model,
-                          s.fallback_api_key, 0.0, s.llm_timeout_s, reasoning_effort=s.fallback_reasoning_effort))
-    return FallbackLLM(answer), FallbackLLM(router)
+    """Build the (answer, router) model chains from ANSWER_MODELS / ROUTER_MODELS."""
+    auto_answer, auto_router = default_chains(s)
+    answer_spec = auto_answer if s.answer_models.strip() in ("", "auto") else s.answer_models
+    router_spec = auto_router if s.router_models.strip() in ("", "auto") else s.router_models
+    answer = build_chain(answer_spec, s, s.llm_temperature)
+    router = build_chain(router_spec, s, 0.0)
+    if not answer:
+        raise LLMError(f"no usable answer model in ANSWER_MODELS={answer_spec!r} (missing API keys?)")
+    return FallbackLLM(answer), FallbackLLM(router or answer)
 
 
 def parse_json(text: str) -> dict:

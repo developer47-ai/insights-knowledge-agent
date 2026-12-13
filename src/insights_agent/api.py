@@ -68,7 +68,7 @@ def _load() -> None:
         state.message = "Loading the index"
         index = Index(s.index_dir)
         models = s.data_dir / "models"
-        reranker = Reranker(s.rerank_repo, s.rerank_file, models) if s.rerank else None
+        reranker = Reranker(s.rerank_repo, s.rerank_file, models) if s.use_reranker else None
         retriever = Retriever(index, Embedder(s.embed_repo, s.embed_file, models), reranker)
         llm, router = from_settings(s)
         state.index = index

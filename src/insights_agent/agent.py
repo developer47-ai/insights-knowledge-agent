@@ -39,16 +39,16 @@ ROUTER_PROMPT = """You decide which files can answer a colleague's question. The
 
 Reply with a JSON object:
 {{"standalone_question": "the question rewritten to stand alone (resolve 'it', 'and in the UK?' etc. from the conversation)",
-  "sources": ["ids of the files most likely to hold the answer, most likely first; list several only if the question needs them (e.g. a comparison)"],
-  "search_query": "a short keyword query for searching the files",
+  "sources": ["ids of the files most likely to hold the answer, most likely first; list several only if the question needs them (e.g. a comparison). Pick a file about one country (e.g. Georgia) only when the question is about that country."],
+  "search_query": "keywords for searching the files, including the terms a research report would use (e.g. 'sample size' for 'how many people were surveyed', 'weekly reach' for 'how many use')",
   "in_scope": true or false (false only if the question has nothing to do with what these files cover)}}"""
 
 ANSWER_SYSTEM = """You are the insights team's knowledge assistant. Colleagues (often in marketing) ask about news and media research.
 
 Answer ONLY from the numbered sources in the user message. Rules:
-- Every sentence with a fact or number ends with its citation(s), like [1] or [2][3].
+- Every sentence with a fact or number ends with its citation(s) in plain square brackets, exactly like [1] or [2][3]. Use no other citation style (no 【】, no line references).
 - Copy numbers exactly as written in the sources, with their unit, and say what they refer to (year, country, age group, base) when the source says so.
-- Name the publication the finding comes from (e.g. "The Digital News Report 2026 finds ...").
+- Name the publication a finding comes from, using the name in that source's header line (each source header starts with the publication's name). Never attribute a finding to a different publication.
 - Sources marked "approximate" were read from a chart image by an AI model: say the figure is approximate.
 - Never use outside knowledge, even if you know the answer. Do not guess or extrapolate.
 - If the sources do not contain the answer, reply with exactly "NOT_FOUND:" followed by one sentence saying what the files do cover that is closest. Do not answer from memory.
@@ -86,17 +86,47 @@ def _history_text(history: list[dict]) -> str:
     return "Conversation so far:\n" + "\n".join(turns) + "\n\n"
 
 
-def unit_context(u: Unit, src: dict, max_chars: int) -> str:
+def _passage_order(pid: str) -> tuple:
+    """'x:page:6#t3' -> (0, 3); 'x:page:6#c1.0' -> (1, 1, 0): text first, then charts."""
+    tail = pid.rsplit("#", 1)[-1]
+    nums = tuple(int(n) for n in re.findall(r"\d+", tail))
+    return (0 if tail.startswith("t") else 1, *nums)
+
+
+def unit_context(u: Unit, src: dict, max_chars: int, matched=None) -> str:
+    """A unit as the answer model sees it: a header naming the source, then its content.
+
+    If the whole unit doesn't fit, the passages that matched the question come first
+    (in page order), so a long page is never cut before the sentence that answers.
+    """
     head = f"{src['short_name']} — {src['publisher']} — {u.label}"
     if u.section:
         head += f" — section: {u.section}"
     body = u.full_text()
     if len(body) > max_chars:
-        body = body[:max_chars].rsplit("\n", 1)[0] + "\n[...]"
+        if matched:
+            pieces, used = [], 0
+            ranked = [p for p, _s in matched]
+            for p in ranked:  # best-scoring first, until the budget is spent
+                piece = p.text.split("\n", 1)[-1]
+                if used + len(piece) > max_chars and pieces:
+                    break
+                pieces.append((p.id, piece))
+                used += len(piece)
+            pieces.sort(key=lambda t: _passage_order(t[0]))  # back into document order
+            body = "\n[...]\n".join(piece for _id, piece in pieces) + "\n[...]"
+        else:
+            body = body[:max_chars].rsplit("\n", 1)[0] + "\n[...]"
     return f"{head}\n{body}"
 
 
 _CITE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
+# Some models (e.g. gpt-oss) cite like 【5】 or 【1†L62-L66】 despite instructions
+_ALT_CITE = re.compile(r"【\s*(\d+)[^】]*】")
+
+
+def normalize_citations(text: str) -> str:
+    return _ALT_CITE.sub(lambda m: f"[{m.group(1)}]", text)
 
 
 def cited_numbers(answer: str) -> set[int]:
@@ -156,7 +186,7 @@ class Agent:
     async def route(self, question: str, history: list[dict]) -> Route:
         prompt = ROUTER_PROMPT.format(catalog=self.catalog_text, history=_history_text(history), question=question)
         try:
-            raw = await self.router_llm.complete([{"role": "user", "content": prompt}], json_mode=True, max_tokens=300)
+            raw = await self.router_llm.complete([{"role": "user", "content": prompt}], json_mode=True, max_tokens=1200)
             d = parse_json(raw)
             srcs = [s for s in d.get("sources", []) if s in self.index.sources]
             return Route(
@@ -188,7 +218,7 @@ class Agent:
         blocks, units = [], []
         for i, h in enumerate(hits, start=1):
             src = self.index.sources[h.unit.source_id]
-            blocks.append(f"[{i}] {unit_context(h.unit, src, per)}")
+            blocks.append(f"[{i}] {unit_context(h.unit, src, per, h.passages)}")
             units.append(h.unit)
         return "\n\n".join(blocks), units
 
@@ -268,7 +298,8 @@ class Agent:
             return s.lstrip(" \n\t*_`#>")
 
         full, buffer, decided, not_found = "", "", False, False
-        async for piece in self.llm.stream(messages, max_tokens=900):
+        # generous limit: reasoning models spend part of it thinking before they answer
+        async for piece in self.llm.stream(messages, max_tokens=2500):
             full += piece
             if not decided:
                 buffer += piece
@@ -298,6 +329,7 @@ class Agent:
             yield {"type": "done", "answerable": False, "check": None, "timing": timing,
                    "top_score": res.top_score, "model": self.llm.label}
             return
+        full = normalize_citations(full)
         check = check_answer(full, units)
         yield {
             "type": "done",

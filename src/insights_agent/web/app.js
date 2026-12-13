@@ -35,6 +35,8 @@ function renderTable(lines) {
     body.map((r) => "<tr>" + r.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
 }
 function markdown(src) {
+  // some models cite like 【5】 or 【1†L62-L66】; show them as normal citations
+  src = String(src).replace(/【\s*(\d+)[^】]*】/g, "[$1]");
   const lines = esc(src).split("\n");
   let html = "", para = [], list = null, table = [];
   const flushPara = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
