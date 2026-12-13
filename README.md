@@ -4,7 +4,10 @@ A chatbot for the insights team. A colleague asks a question in plain language a
 answer drawn only from the team's files, with every figure linked to the slide, page or
 question it came from. When the files don't hold the answer, it says so.
 
-**Live app:** _link to follow_ · **How it was checked:** the app's "How we checked it" page (`/checks`)
+**Live app:** https://insights-knowledge-agent.onrender.com · **How it was checked:** https://insights-knowledge-agent.onrender.com/checks
+
+_The free host sleeps after 15 minutes without visitors; the first visit then takes about a
+minute to wake it._
 
 The files it answers from:
 
@@ -108,7 +111,32 @@ sources.yaml│ fetch ─► extract ──────────────�
   the repaired "35%" on Georgia p. 28, Zenodo picking only the English files, questionnaire
   numbering matching its own "q16" references.
 
-_Results table to follow._
+### Results, and what each round of checking changed
+
+Search alone (no LLM), 32 answerable questions – is a slide/page/question holding the answer
+among the units given to the model?
+
+| | top 3 | top 6 | top 8 | top 10 | file ranked first | time per query (laptop) |
+|---|---|---|---|---|---|---|
+| with cross-encoder reranker | 29 | 29 | 30 | 30 | 30 | ~3 s |
+| fusion only (used on the server) | 30 | 30 | 30 | 31 | 28 | 0.03 s |
+
+Full agent, 37 questions, public-link settings (13 Dec 2026). Each run exposed problems that
+were fixed before the next:
+
+| Run | Correct answers | Right file | Answer passage found | Cites a passage holding the answer | Honest refusals | Numbers found in cited sources | What the run revealed → fix |
+|---|---|---|---|---|---|---|---|
+| 1 | 31/37 | 30/32 | 30/32 | 22/32 | 34/37 | 155/168 | `gpt-oss` cites as 【5】 (→ normalised, prompt tightened); prompt example made the model credit the wrong report (→ removed); answers cut off by reasoning tokens (→ higher limit); Groq's 8,000 tokens/min free limit (→ smaller context, paced runs) |
+| 2 | 32/37 | 31/32 | 30/32 | 26/32 | 34/37 | 99/101 | long pages cut before the answering sentence (→ matched passages first); a big "37%" call-out lost its meaning (→ "headline figure" labels); router sent a global question to the Georgia file (→ country rule, two boost-free slots) |
+| 3 | 33/37 | 32/32 | 32/32 | 30/32 | 36/37 | 99/103 | two deck charts showed "8200%" (literal `0\%` format read as a percentage → fixed); a US slide quoted as if global (→ prompt: say which country each figure is for); Groq's 200,000 tokens/day free limit reached mid-run (→ answers continued on Gemini Flash-Lite) |
+
+Median answer time on the server profile: ~2 s. The latest run's details are on the app's
+`/checks` page and in `eval/results/latest.md`.
+
+What the remaining misses are: a US-only slide quoted without saying so; a follow-up answered
+as "not in the files" by the backup model; one answer leaving out the overall TikTok figure.
+None was a wrong number presented as fact – every answer's numbers are checked against the
+cited source, and the few not found verbatim (e.g. a computed "−12 points") are flagged in the UI.
 
 ---
 
@@ -207,4 +235,8 @@ Run (faster cold starts, but needs a card on file).
   the index to a vector database, add per-file summaries for routing, and run chart reading as
   a queue.
 * **Evaluation.** Grow the question set with the team's real questions, and track scores per
-  release.
+  release. Run it on a schedule against the live link with a separate API key, so tests never
+  use up the public app's free daily quota.
+* **Model quota.** Free tiers cap tokens per minute and per day. For real use: a paid tier
+  (cents per day at this volume), or a small GPU server running the open-weight models with
+  Ollama – the same `ollama:` setting used locally.

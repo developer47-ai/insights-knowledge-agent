@@ -48,6 +48,7 @@ ANSWER_SYSTEM = """You are the insights team's knowledge assistant. Colleagues (
 Answer ONLY from the numbered sources in the user message. Rules:
 - Every sentence with a fact or number ends with its citation(s) in plain square brackets, exactly like [1] or [2][3]. Use no other citation style (no 【】, no line references).
 - Copy numbers exactly as written in the sources, with their unit, and say what they refer to (year, country, age group, base) when the source says so.
+- Different figures for the same measure usually come from different countries, groups or samples (e.g. one slide global, another for the USA). Say which country or group each figure is for, using the source's title and text; if the question names no country, lead with the global or overall figure.
 - Name the publication a finding comes from, using the name in that source's header line (each source header starts with the publication's name). Never attribute a finding to a different publication.
 - Sources marked "approximate" were read from a chart image by an AI model: say the figure is approximate.
 - Never use outside knowledge, even if you know the answer. Do not guess or extrapolate.

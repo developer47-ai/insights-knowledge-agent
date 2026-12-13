@@ -95,12 +95,16 @@ class VisionReader:
                 self._available = False
         return self._available
 
-    def read(self, image: bytes, context: str) -> tuple[str | None, str]:
-        """Return (markdown or None if unavailable, status). 'NO_CHART' means nothing found."""
+    def read(self, image: bytes, context: str, key_material: bytes | None = None) -> tuple[str | None, str]:
+        """Return (markdown or None if unavailable, status). 'NO_CHART' means nothing found.
+
+        key_material: what identifies the image for the cache, if not its bytes (e.g. a
+        slide re-drawn locally renders slightly differently on Windows and Linux).
+        """
         if self.mode == "off":
             self.stats["skipped"] += 1
             return None, "off"
-        key = self._key(image)
+        key = self._key(key_material if key_material is not None else image)
         path = self.cache_dir / f"{key}.json"
         if path.exists():
             self.stats["cached"] += 1

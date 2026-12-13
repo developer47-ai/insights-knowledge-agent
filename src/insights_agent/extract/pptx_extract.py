@@ -113,6 +113,24 @@ def render_slide_composite(slide, slide_w: int, slide_h: int, width_px: int = 14
     return out.getvalue()
 
 
+def _slide_fingerprint(slide) -> bytes:
+    """Identify a slide by what is drawn on it (pictures, text, positions), not by the
+    re-drawn image, whose pixels depend on the fonts of the machine that drew it."""
+    import hashlib
+
+    h = hashlib.sha256(b"slide-composite-v1")
+    for sh, x, y, w, hgt in _abs_shapes(slide.shapes):
+        h.update(f"{sh.shape_type}|{int(x)}|{int(y)}|{int(w)}|{int(hgt)}|".encode())
+        if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            try:
+                h.update(hashlib.sha256(sh.image.blob).digest())
+            except ValueError:
+                pass
+        elif sh.has_text_frame:
+            h.update(sh.text_frame.text.encode())
+    return h.digest()
+
+
 def _fmt_number(v: float, fmt: str) -> str:
     """Format a chart value the way its Excel number format displays it.
 
@@ -284,7 +302,7 @@ def extract_pptx(path: Path, src: SourceInfo, vision: VisionReader | None) -> li
             # placed over a picture are paired with the right bar / country
             context = f"{title}\n{body}"
             image = render_slide_composite(slide, W, H)
-            out, _status = vision.read(image, context)
+            out, _status = vision.read(image, context, key_material=_slide_fingerprint(slide))
             if out:
                 charts.extend(parse_readings(out, context, vision.model))
 
