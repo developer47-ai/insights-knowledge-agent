@@ -57,26 +57,24 @@ Answer ONLY from the numbered sources in the user message. Rules:
 - Be concise: a direct answer first, then up to 5 short bullets or a small table if it helps. No preamble."""
 
 
-FILES_LINE = (
-    "the Reuters Institute's **Digital News Report 2026** (slides) and **Journalism and Technology "
-    "Trends and Predictions 2026**, and CRRC-Georgia's **Georgia Media Consumption Survey 2024** "
-    "(report and questionnaire)"
-)
+# Small-talk replies describe what can be asked; sources are shown only with real answers.
 SMALL_TALK_REPLIES = {
     "greeting": (
-        "Hi! I'm the insights team's knowledge assistant. I answer questions using four research files: "
-        f"{FILES_LINE}. Every figure comes with its source, and I'll tell you when the files don't cover "
-        "something.\n\nWhat would you like to know? For example: *How many people use AI chatbots for news each week?*"
+        "Hi! I'm the insights team's knowledge assistant. Ask me about:\n\n"
+        "- **news use and trust worldwide**\n"
+        "- **what news leaders expect for 2026**\n"
+        "- **media use in Georgia**\n\n"
+        "Every answer shows where it comes from. What would you like to know?"
     ),
     "help": (
-        f"I answer questions using four research files: {FILES_LINE}.\n\n"
+        "I answer questions from the insights team's research files:\n\n"
         "- **News use and trust worldwide:** sources of news, social and video platforms, AI chatbots, "
-        "creators, trust, news avoidance, paying for news (Digital News Report 2026)\n"
-        "- **What news leaders expect for 2026:** search traffic, AI in newsrooms, revenue, platforms "
-        "(Trends and Predictions 2026)\n"
-        "- **Media use in Georgia:** TV and online sources, trust, political influence, the survey's exact "
-        "questions (Georgia Media Consumption Survey 2024)\n\n"
-        "Ask in your own words. Each answer links to the slide, page or question it came from."
+        "creators, trust, news avoidance, paying for news\n"
+        "- **What news leaders expect for 2026:** search traffic, AI in newsrooms, revenue, platforms\n"
+        "- **Media use in Georgia:** TV and online sources, trust, political influence, the survey's "
+        "exact questions\n\n"
+        "Ask in your own words. Each answer links to the slide, page or question it came from, and "
+        "I'll say so when the files don't cover something."
     ),
     "thanks": "You're welcome! Ask me anything else about the research files.",
     "bye": "Goodbye! Come back any time you need a figure from the research.",
