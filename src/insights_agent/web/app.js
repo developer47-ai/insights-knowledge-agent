@@ -115,7 +115,7 @@ function renderEvidence(bot) {
   bot.classList.add("selected");
   $("#evidenceHint").textContent = items.length
     ? (bot._notFound ? "Closest material the agent found (it does not answer the question):" : "Passages given to the model for this answer. Cited ones are marked on the left.")
-    : "No sources for this answer.";
+    : "Nothing was looked up for this message. Ask a question about the research to see its sources here.";
   evidenceList.innerHTML = items.map((e) => {
     const provs = (e.chart_provenance || []).map((p) => `<span class="prov ${p}" title="${esc(PROV[p][1])}">${esc(PROV[p][0])}</span>`).join("");
     const isCited = cited.has(e.n);
@@ -269,6 +269,12 @@ async function ask(question) {
         } else if (ev.type === "done") {
           statusEl.hidden = true;
           bot._cited = ev.cited || [];
+          if (ev.kind === "small_talk") {
+            bot._evidence = [];  // nothing was looked up
+            renderEvidence(bot);
+            follow();
+            continue;
+          }
           if (ev.answerable) extraEl.innerHTML = checkHtml(ev.check);
           const t = ev.timing || {};
           extraEl.innerHTML += `<div class="meta">${esc(ev.model || "")} · ${t.total_s ?? "?"}s</div>`;

@@ -57,6 +57,58 @@ Answer ONLY from the numbered sources in the user message. Rules:
 - Be concise: a direct answer first, then up to 5 short bullets or a small table if it helps. No preamble."""
 
 
+FILES_LINE = (
+    "the Reuters Institute's **Digital News Report 2026** (slides) and **Journalism and Technology "
+    "Trends and Predictions 2026**, and CRRC-Georgia's **Georgia Media Consumption Survey 2024** "
+    "(report and questionnaire)"
+)
+SMALL_TALK_REPLIES = {
+    "greeting": (
+        "Hi! I'm the insights team's knowledge assistant. I answer questions using four research files: "
+        f"{FILES_LINE}. Every figure comes with its source, and I'll tell you when the files don't cover "
+        "something.\n\nWhat would you like to know? For example: *How many people use AI chatbots for news each week?*"
+    ),
+    "help": (
+        f"I answer questions using four research files: {FILES_LINE}.\n\n"
+        "- **News use and trust worldwide:** sources of news, social and video platforms, AI chatbots, "
+        "creators, trust, news avoidance, paying for news (Digital News Report 2026)\n"
+        "- **What news leaders expect for 2026:** search traffic, AI in newsrooms, revenue, platforms "
+        "(Trends and Predictions 2026)\n"
+        "- **Media use in Georgia:** TV and online sources, trust, political influence, the survey's exact "
+        "questions (Georgia Media Consumption Survey 2024)\n\n"
+        "Ask in your own words. Each answer links to the slide, page or question it came from."
+    ),
+    "thanks": "You're welcome! Ask me anything else about the research files.",
+    "bye": "Goodbye! Come back any time you need a figure from the research.",
+}
+_SMALL_TALK = [
+    ("greeting", r"(hi+|hello+|hey+|hiya|yo|howdy|greetings|namaste|hola|good (morning|afternoon|evening|day))"
+                 r"( there| team| bot)?( how are you( doing)?)?"),
+    ("greeting", r"how are you( doing| today)?"),
+    ("help", r"(help|what can you do|what do you do|who are you|what are you|how does this work|"
+             r"what (files|documents|data|sources) (do you have|can you use|do you use)|what do you know( about)?)"),
+    ("thanks", r"(thanks?( you)?( so much| a lot)?|thx|ty|cheers|great|perfect|ok(ay)?|cool|nice|awesome)"
+               r"( thanks?( you)?)?"),
+    ("bye", r"(bye|goodbye|see you|see ya|that'?s all)"),
+]
+
+
+def small_talk(message: str) -> str | None:
+    """'greeting' / 'help' / 'thanks' / 'bye' if the whole message is small talk, else None.
+
+    Only short messages that are entirely small talk qualify: "hi" is small talk,
+    "hi, how many people use TikTok for news?" is a question.
+    """
+    text = re.sub(r"[^\w\s']", " ", message.lower()).strip()
+    text = re.sub(r"\s+", " ", text)
+    if not text or len(text.split()) > 8:
+        return None
+    for kind, pattern in _SMALL_TALK:
+        if re.fullmatch(pattern, text):
+            return kind
+    return None
+
+
 @dataclass
 class Route:
     question: str
@@ -263,6 +315,12 @@ class Agent:
     async def answer(self, question: str, history: list[dict] | None = None) -> AsyncIterator[dict]:
         history = history or []
         t0 = time.time()
+        kind = small_talk(question)
+        if kind:  # a fixed, fact-free reply: nothing to look up, nothing to cite
+            yield {"type": "token", "text": SMALL_TALK_REPLIES[kind]}
+            yield {"type": "done", "answerable": True, "kind": "small_talk", "check": None, "cited": [],
+                   "timing": {"total_s": round(time.time() - t0, 2)}, "top_score": 0.0, "model": ""}
+            return
         yield {"type": "status", "text": "Working out which files can answer this"}
         route = await self.route(question, history)
         # The router's rewrite is only needed to resolve follow-ups ("and in the UK?");

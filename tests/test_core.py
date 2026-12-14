@@ -11,6 +11,18 @@ def unit(text: str, charts=None) -> Unit:
                 title="", section="", text=text, charts=charts or [])
 
 
+def test_small_talk_gets_a_friendly_reply_but_questions_do_not():
+    from insights_agent.agent import small_talk
+
+    for msg, kind in [("hi", "greeting"), ("Hello!", "greeting"), ("hey there", "greeting"),
+                      ("Good morning", "greeting"), ("how are you?", "greeting"), ("What can you do?", "help"),
+                      ("help", "help"), ("thanks!", "thanks"), ("Thank you so much", "thanks"), ("bye", "bye")]:
+        assert small_talk(msg) == kind, msg
+    for msg in ["hi, how many people use TikTok for news?", "Hello, what share of Georgians trust TV?",
+                "How many people use AI chatbots for news each week?", "trust", "What is the UK sample size?"]:
+        assert small_talk(msg) is None, msg
+
+
 def test_numbers_are_normalised():
     assert numbers_in("−14% and 2,052 people, 37.0 and +3pp") == {"14", "2052", "37", "3"}
     assert numbers_in("Digital News Report 2026, 97520 respondents") == {"2026", "97520"}  # whole runs
