@@ -58,6 +58,12 @@ sources.yaml│ fetch ─► extract ──────────────�
   score boost rather than a hard filter, so a routing mistake doesn't hide the answer.
 * **Answering.** The model sees only the retrieved units, numbered, and must cite them; if they
   don't hold the answer it must reply `NOT_FOUND`, which the UI shows as "Not in the files".
+* **Small talk.** Messages that are only a greeting, thanks, "what can you do?" or goodbye get a
+  fixed reply that names the four sources and suggests a question – no model call and no facts,
+  so nothing can be made up. "Hi, how many people use TikTok for news?" is still a real question.
+* **Example questions** on the start page were each run through the agent and replaced if the
+  answer was weak; they cover all four files, native and AI-read charts and the questionnaire,
+  plus one labelled question the files don't cover.
 
 ### Things found in the data that shaped the design
 
